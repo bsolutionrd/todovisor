@@ -1,0 +1,56 @@
+name: Publicar la web de TodoVisor
+
+# Publica SOLO la web nueva (docs/index.html y docs/privacidad.html) en GitHub
+# Pages. El resto de docs/ son documentos técnicos del repositorio y no forman
+# parte del sitio, así que no quedan accesibles como páginas.
+#
+# Cuando se ponga el subdominio propio: en Settings > Pages se escribe el
+# dominio personalizado y en el DNS se crea un CNAME de ese subdominio a
+# bsolutionrd.github.io. Este workflow no cambia.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/index.html"
+      - "docs/privacidad.html"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+
+      - name: Armar el sitio con solo la web nueva
+        run: |
+          mkdir -p _site
+          cp docs/index.html docs/privacidad.html _site/
+          touch _site/.nojekyll
+          ls -la _site
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v4
