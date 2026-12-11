@@ -1,44 +1,59 @@
-# Security
+# Seguridad
 
-Please report security problems privately, not in a public issue or
-discussion.
+Reporta los problemas de seguridad en privado, no en un issue ni en una
+discusión pública.
 
-## How to report
+## Cómo reportar
 
-Use [Report a vulnerability](https://github.com/mokshablr/gander/security/advisories/new)
-on GitHub. Only you and the maintainer can see the report. If you don't have
-a GitHub account, email gander@arjun.maniyani.com.
+Usa [Reportar una vulnerabilidad](https://github.com/bsolutionrd/TodoVisor/security/advisories/new)
+en GitHub. Solo tú y quien mantiene el proyecto pueden ver el reporte.
 
-Include the Gander version from About Gander in the menu, and your Android
-and Android System WebView versions. If a particular file sets it off,
-attach it.
+Incluye la versión de TodoVisor que ves en **Acerca de**, tu versión de Android
+y la de Android System WebView. Si un archivo en concreto lo provoca, adjúntalo,
+quitando antes cualquier dato privado que lleve.
 
-You'll get a reply within a week. Please keep the details private until a
-fixed release is out. When it ships, the release notes credit you, unless
-you'd rather not be named.
+El reporte se revisa lo antes posible. Mantén los detalles en privado hasta que
+salga una versión corregida. Cuando se publique, las notas de la versión te dan
+el crédito, salvo que prefieras que no se te nombre.
 
-## What counts
+## Qué cuenta como problema de seguridad
 
-Gander opens files it can't trust. A file you open should not be able to:
+TodoVisor abre archivos en los que no puede confiar. Un archivo que abras no
+debería poder:
 
-- run script that isn't Gander's own
-- make Gander load anything besides its own pages and the file itself
-- read or write anything beyond itself
+- ejecutar scripts que no sean los propios de TodoVisor
+- hacer que TodoVisor cargue cualquier cosa aparte de sus propias páginas y el
+  archivo mismo
+- leer o escribir nada más allá de sí mismo
 
-Another app on the phone should not be able to use Gander to open a file it
-has no access to, or to read Gander's own data, such as your recent files.
+Otra app del teléfono no debería poder usar TodoVisor para abrir un archivo al
+que no tiene acceso, ni para leer los datos propios de TodoVisor, como tus
+archivos recientes.
 
-Nothing should leave the phone unless you share it.
+Nada debería salir del teléfono, salvo que tú lo compartas. TodoVisor no pide
+ningún permiso, ni siquiera `INTERNET`, así que cualquier vía por la que un
+archivo logre sacar datos cuenta como vulnerabilidad.
 
-Flaws in a bundled library such as pdf.js count when a file can reach them.
-Crashes and wrong rendering are normal issues. Bugs in Android System
-WebView itself belong with Chromium.
+Los fallos de una biblioteca incluida, como pdf.js, cuentan cuando un archivo
+puede llegar a ellos. Los cierres inesperados y los archivos que se ven mal son
+issues normales. Los errores de Android System WebView en sí pertenecen a
+Chromium.
 
-PDF thumbnails, and PDFs where pdf.js can't run, are drawn by Android's own
-PdfRenderer in isolated processes. A file that takes one of them over has found
-a flaw in Android's PDFium, which belongs with Android. One that gets from
-there into Gander counts.
+Las miniaturas de PDF, y los PDF donde pdf.js no puede correr, los dibuja el
+`PdfRenderer` de Android en procesos aislados. Un archivo que se apodere de uno
+de ellos encontró un fallo en el PDFium de Android, que pertenece a Android.
+Uno que desde ahí entre a TodoVisor sí cuenta.
 
-## Supported versions
+## Versiones con soporte
 
-Fixes go into the next release. Older versions aren't patched.
+Las correcciones van en la versión siguiente. Las versiones viejas no reciben
+parches: actualiza instalando el APK más reciente de
+[Releases](https://github.com/bsolutionrd/TodoVisor/releases) encima del
+anterior.
+
+## Crédito
+
+TodoVisor es una adaptación de [Gander](https://github.com/mokshablr/gander),
+de Arjun Maniyani, bajo licencia MIT. Si el fallo está en el motor de
+visualización heredado, avísanos igual por aquí y considera reportarlo también
+en el proyecto original.

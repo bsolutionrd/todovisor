@@ -1,19 +1,19 @@
 ---
-name: Bug report
-about: A file renders wrong, crashes the app, or will not open
+name: Reporte de error
+about: Un archivo se ve mal, cierra la app o no abre
 labels: bug
 ---
 
-**File type** (e.g. .docx, .pdf, .mkv):
+**Tipo de archivo** (por ejemplo .docx, .pdf, .mkv):
 
-**What happened:**
+**Qué pasó:**
 
-**What you expected:**
+**Qué esperabas:**
 
-**Device and Android version:**
+**Teléfono y versión de Android:**
 
-**Gander version** (Releases tag or app version):
+**Versión de TodoVisor** (la que ves en Acerca de):
 
-**Sample file:** if you can, attach a file that reproduces the problem with
-anything private stripped out. Rendering bugs are usually impossible to fix
-without one.
+**Archivo de ejemplo:** si puedes, adjunta un archivo que reproduzca el
+problema, quitando antes cualquier dato privado. Los errores de visualización
+casi nunca se pueden arreglar sin uno.

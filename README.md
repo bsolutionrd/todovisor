@@ -8,9 +8,29 @@ haces desde la app, desde **Abrir con** o desde **Compartir** en cualquier otra 
 estrictamente un visor: no edita, no sube nada y no pide ninguna cuenta.
 
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENSE)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://github.com/bsolutionrd/TodoVisor/releases)
+[![Sin permisos](https://img.shields.io/badge/Permisos-ninguno-1D3E63.svg)](#cero-permisos-y-100--offline)
+
+<p align="center">
+  <a href="https://github.com/bsolutionrd/TodoVisor/releases">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Descargar%20TodoVisor-APK%20para%20Android-1D3E63?style=for-the-badge&logo=android&logoColor=white" alt="Descargar TodoVisor para Android">
+  </a>
+</p>
+
+<p align="center"><em>La primera versión pública está en preparación. Cuando se publique, el APK estará en <a href="https://github.com/bsolutionrd/TodoVisor/releases">Releases</a> y ese botón te llevará directo a la descarga.</em></p>
 
 - **ID de aplicación:** `com.todovisor`
 - **Requisitos:** Android 8.0 (API 26) o superior
+
+## Descargar e instalar
+
+1. Entra a [**Releases**](https://github.com/bsolutionrd/TodoVisor/releases) y descarga el archivo `TodoVisor-*.apk` de la versión más reciente.
+2. Ábrelo en tu teléfono y permite la instalación desde esa fuente si Android lo pide.
+3. Si Play Protect avisa de un desarrollador desconocido, es lo normal en una app de código abierto instalada fuera de la tienda: toca **Instalar de todos modos**.
+
+Para actualizar, instala el APK nuevo encima del anterior. Tus recientes y tus carpetas se conservan.
+
+> **Estado:** todavía no hay un APK público. El botón de arriba ya apunta a Releases, que es donde se publicará la primera versión. Mientras tanto puedes compilarlo desde el código, como se explica más abajo.
 
 ## Cero permisos y 100 % offline
 
@@ -116,5 +136,6 @@ en **Acerca de**.
 
 ## Licencia
 
-[MIT](LICENSE), Copyright © 2026 Arjun Maniyani. El archivo [`LICENSE`](LICENSE) se conserva
-sin cambios.
+[MIT](LICENSE). Copyright © 2026 Arjun Maniyani por Gander, y © 2026 bsolutionrd por las
+modificaciones de TodoVisor. El aviso de copyright original se conserva en [`LICENSE`](LICENSE),
+como pide la licencia MIT.
