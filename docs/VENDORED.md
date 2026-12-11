@@ -1,388 +1,537 @@
-# Vendored viewer libraries
+# Bibliotecas de visor incorporadas
 
-Gander renders Office formats, Markdown and spreadsheets with open source
-JavaScript libraries bundled under `app/src/main/assets/viewer/lib/`. They are
-vendored (not fetched at runtime) because the app has no network access at all.
+> Nota de crédito: TodoVisor es una adaptación en español de
+> [Gander](https://github.com/mokshablr/gander) (MIT, de Arjun Maniyani).
+> La selección de bibliotecas, los parches y las decisiones técnicas que se
+> describen en este documento vienen del trabajo del proyecto original, no
+> de TodoVisor; aquí se conservan tal cual, traducidos. Por la misma razón,
+> los números de issue que se citan sin otro nombre (por ejemplo, el issue
+> #21) y las versiones de la app citadas junto a ellos son del proyecto
+> original, no de TodoVisor, y algunos nombres internos heredados
+> —como el paquete `com.arjun.gander` o las marcas en el código parcheado—
+> siguen diciendo «gander» a propósito: renombrarlos rompería referencias
+> reales.
 
-`scripts/fetch-viewer-libs.sh` re-downloads every file below from its upstream.
+TodoVisor muestra formatos de Office, Markdown y hojas de cálculo con
+bibliotecas JavaScript de código abierto incluidas bajo
+`app/src/main/assets/viewer/lib/`. Están incorporadas en el repositorio
+(vendored, no se descargan en tiempo de ejecución) porque la app no tiene
+ningún acceso a la red.
 
-This table is the provenance record. The *shipped* notice is
-`app/src/main/assets/licences.md`, reachable from the app's About dialog, and it
-carries the full licence texts because Apache-2.0 §4(a) and the MIT and BSD
-notice clauses require them to travel with the binary rather than sit in a repo.
-Adding, dropping or upgrading a library here means editing that file in the same
-commit.
+`scripts/fetch-viewer-libs.sh` vuelve a descargar cada archivo de abajo
+desde su proyecto de origen (upstream).
 
-| File | Project | Version | License | Upstream |
+Esta tabla es el registro de procedencia. El aviso que *se distribuye* es
+`app/src/main/assets/licences.md`, al que se llega desde el diálogo
+«Acerca de» de la app, y lleva los textos completos de las licencias
+porque Apache-2.0 §4(a) y las cláusulas de aviso de MIT y BSD exigen que
+viajen con el binario en lugar de quedarse en un repositorio. Añadir,
+retirar o actualizar una biblioteca aquí significa editar ese archivo en
+el mismo commit.
+
+| Archivo | Proyecto | Versión | Licencia | Proyecto de origen |
 | --- | --- | --- | --- | --- |
-| `pdf.min.mjs` | pdf.js (legacy build) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| `pdf.worker.min.mjs` | pdf.js worker (legacy build) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| `cmaps/` (169 files) | Adobe CMap resources, redistributed by pdf.js | 1990-2009, via pdf.js 6.5.438 | BSD-3-Clause | https://github.com/adobe-type-tools/cmap-resources |
-| `wasm/openjpeg.wasm` | OpenJPEG, compiled and redistributed by pdf.js | via pdf.js 6.5.438 | BSD-2-Clause | https://github.com/uclouvain/openjpeg |
-| `wasm/jbig2.wasm` | PDFium's JBIG2 decoder, compiled and redistributed by pdf.js | via pdf.js 6.5.438 | BSD-3-Clause and Apache-2.0 | https://pdfium.googlesource.com/pdfium/ |
-| `wasm/LICENSE_*` (4 files) | licence texts for the two decoders above | via pdf.js 6.5.438 | see above | https://github.com/mozilla/pdf.js |
+| `pdf.min.mjs` | pdf.js (compilación legacy) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| `pdf.worker.min.mjs` | worker de pdf.js (compilación legacy) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| `cmaps/` (169 archivos) | recursos CMap de Adobe, redistribuidos por pdf.js | 1990-2009, vía pdf.js 6.5.438 | BSD-3-Clause | https://github.com/adobe-type-tools/cmap-resources |
+| `wasm/openjpeg.wasm` | OpenJPEG, compilado y redistribuido por pdf.js | vía pdf.js 6.5.438 | BSD-2-Clause | https://github.com/uclouvain/openjpeg |
+| `wasm/jbig2.wasm` | decodificador JBIG2 de PDFium, compilado y redistribuido por pdf.js | vía pdf.js 6.5.438 | BSD-3-Clause and Apache-2.0 | https://pdfium.googlesource.com/pdfium/ |
+| `wasm/LICENSE_*` (4 archivos) | textos de licencia de los dos decodificadores de arriba | vía pdf.js 6.5.438 | ver arriba | https://github.com/mozilla/pdf.js |
 | `jszip3.min.js` | JSZip | 3.10.1 | MIT or GPL-3.0 dual | https://github.com/Stuk/jszip |
 | `docx-preview.min.js` | docx-preview | 0.4.1 | Apache-2.0 | https://github.com/VolodymyrBaydalka/docxjs |
 | `xlsx.full.min.js` | SheetJS Community Edition | 0.20.3 | Apache-2.0 | https://git.sheetjs.com/sheetjs/sheetjs |
 | `marked.umd.js` | marked | 18.1.1 | MIT | https://github.com/markedjs/marked |
 | `purify.min.js` | DOMPurify | 3.4.17 | Apache-2.0 or MPL-2.0 dual | https://github.com/cure53/DOMPurify |
 | `katex/katex.min.js`, `katex/katex.min.css` | KaTeX | 0.19.1 | MIT | https://github.com/KaTeX/KaTeX |
-| `katex/fonts/` (12 of 20 files) | KaTeX fonts | 0.19.1 | SIL OFL 1.1 | https://github.com/KaTeX/katex-fonts |
-| `pptx/pptxjs.js` | PPTXjs | 1.21.1, with five changes (below) | MIT | https://github.com/meshesha/PPTXjs |
+| `katex/fonts/` (12 de 20 archivos) | fuentes de KaTeX | 0.19.1 | SIL OFL 1.1 | https://github.com/KaTeX/katex-fonts |
+| `pptx/pptxjs.js` | PPTXjs | 1.21.1, con cinco cambios (abajo) | MIT | https://github.com/meshesha/PPTXjs |
 | `pptx/divs2slides.js` | divs2slides (PPTXjs) | 1.3.2 | MIT | https://github.com/meshesha/PPTXjs |
-| `pptx/filereader.js` | FileReader.js (PPTXjs bundle) | 0.99 | MIT | https://github.com/meshesha/PPTXjs |
+| `pptx/filereader.js` | FileReader.js (paquete de PPTXjs) | 0.99 | MIT | https://github.com/meshesha/PPTXjs |
 | `pptx/jquery.min.js` | jQuery | 1.11.3 | MIT | https://github.com/jquery/jquery |
-| `pptx/jszip2.min.js` | JSZip 2 (PPTXjs bundle) | 2.4.0 | MIT or GPL-3.0 dual | https://github.com/meshesha/PPTXjs |
+| `pptx/jszip2.min.js` | JSZip 2 (paquete de PPTXjs) | 2.4.0 | MIT or GPL-3.0 dual | https://github.com/meshesha/PPTXjs |
 | `pptx/d3.min.js` | D3 | 3.5.10 | BSD-3-Clause | https://github.com/d3/d3 |
 | `pptx/nv.d3.min.js` | NVD3 | 1.8.1-dev | Apache-2.0 | https://github.com/novus/nvd3 |
-| `pptx/pptxjs.css`, `pptx/nv.d3.min.css` | PPTXjs / NVD3 styles | see above | see above | see above |
+| `pptx/pptxjs.css`, `pptx/nv.d3.min.css` | estilos de PPTXjs / NVD3 | ver arriba | ver arriba | ver arriba |
 
-## The CMap tables
+## Las tablas CMap
 
-`cmaps/` is 1.2 MB of Adobe's predefined CMap tables, which pdf.js loads from
-the assets on demand. They are not optional decoration: a PDF that uses a CJK
-font without embedding it carries no glyph mapping of its own and names an
-encoding like `UniGB-UCS2-H` instead, and without the matching table pdf.js
-cannot resolve its character codes.
+`cmaps/` son 1.2 MB de las tablas CMap predefinidas de Adobe, que pdf.js
+carga desde los assets según las necesita. No son un adorno opcional: un
+PDF que usa una fuente CJK sin incrustarla no trae ninguna asignación de
+glifos propia y en su lugar nombra una codificación como `UniGB-UCS2-H`, y
+sin la tabla correspondiente pdf.js no puede resolver sus códigos de
+carácter.
 
-What makes it worth the weight is how it fails. There is no error, no exception
-and no fallback boxes; the text is dropped from the canvas and the text layer
-both, so the page renders looking finished while whole paragraphs are missing.
-That was issue #21, reported against 1.13 as "all Chinese text is missing".
+Lo que hace que valga su peso es cómo falla. No hay error, ni excepción,
+ni cuadritos de sustitución; el texto se descarta tanto del canvas como de
+la capa de texto, así que la página se dibuja con aspecto de terminada
+mientras faltan párrafos enteros. Ese fue el issue #21, reportado contra
+la 1.13 como «all Chinese text is missing» («falta todo el texto en
+chino»).
 
-Keep them on the same version as the build above. Dropping the directory to
-save space, or trimming it to the encodings that look current, re-opens the bug
-silently for whatever was trimmed.
+Mantenlas en la misma versión que la compilación de arriba. Quitar el
+directorio para ahorrar espacio, o recortarlo a las codificaciones que
+parezcan actuales, reabre el fallo en silencio para todo lo que se haya
+recortado.
 
-## The wasm image decoders
+## Los decodificadores de imagen en wasm
 
-`wasm/` holds the two image decoders pdf.js keeps in WebAssembly rather than in
-its bundle. Since pdf.js 4 the JPEG 2000 decoder (`openjpeg.wasm`, 221 KB) and
-the JBIG2 one (`jbig2.wasm`, 104 KB) are fetched by the worker at the moment it
-meets an image that needs one, and the `wasmUrl` option in `pdf.mjs` is the
-only way to say where they are.
+`wasm/` guarda los dos decodificadores de imagen que pdf.js mantiene en
+WebAssembly en lugar de en su paquete. Desde pdf.js 4, el decodificador
+de JPEG 2000 (`openjpeg.wasm`, 221 KB) y el de JBIG2 (`jbig2.wasm`,
+104 KB) los descarga el worker en el momento en que se encuentra una
+imagen que necesita uno, y la opción `wasmUrl` en `pdf.mjs` es la única
+manera de decirle dónde están.
 
-They fail exactly the way the CMaps do. The worker warns to the console, returns
-nothing, and the image is left out of the page: no error, no placeholder, and no
-gap that looks like anything other than the document's own layout. That was
-issue #24, reported against 1.15 as "some PDFs not showing images", where the
-sample was a book whose 190 images were 186 JPEG 2000.
+Fallan exactamente igual que los CMap. El worker avisa por la consola, no
+devuelve nada, y la imagen queda fuera de la página: sin error, sin
+marcador de posición y sin ningún hueco que parezca otra cosa que el
+propio diseño del documento. Ese fue el issue #24, reportado contra la
+1.15 como «some PDFs not showing images» («algunos PDF no muestran las
+imágenes»), donde la muestra era un libro cuyas 190 imágenes eran 186 en
+JPEG 2000.
 
-The pure-JS fallbacks upstream ships beside them are deliberately not vendored.
-They are the expensive route, not the cheap one: `openjpeg_nowasm_fallback.js`
-alone is 452 KB, larger than both binaries together.
+Los sustitutos en JS puro que el proyecto de origen distribuye junto a
+ellos no se incorporan a propósito. Son la ruta cara, no la barata:
+`openjpeg_nowasm_fallback.js` por sí solo pesa 452 KB, más que los dos
+binarios juntos.
 
-`qcms_bg.wasm`, which pdf.js uses for ICCBased colour spaces, is deliberately
-**not** here. It is gated on pdf.js's `useWorkerFetch`, which also requires
-`standardFontDataUrl` to be set, and neither is wired up; shipping the binary
-alone would add weight that nothing could reach. Wiring up ICC is its own job.
+`qcms_bg.wasm`, que pdf.js usa para los espacios de color ICCBased,
+**no** está aquí a propósito. Depende de `useWorkerFetch` de pdf.js, que
+además exige que `standardFontDataUrl` esté definido, y ninguna de las
+dos cosas está conectada; distribuir solo el binario añadiría peso al que
+nada podría llegar. Conectar ICC es un trabajo aparte.
 
-**The licences.** Neither binary is copyleft. `openjpeg.wasm` is BSD-2-Clause
-(UCLouvain and contributors). `jbig2.wasm` is built from **PDFium's** decoder,
-not from Artifex's jbig2dec as the name suggests, and `LICENSE_JBIG2` carries
-PDFium's BSD-3-Clause notice followed by the Apache-2.0 text. Mozilla's own
-wrapper notices are the two `LICENSE_PDFJS_*` files. All four are attribution
-licences whose notices have to travel with the binaries, which is why they are
-fetched into `wasm/` beside them and repeated in
-`app/src/main/assets/licences.md`.
+**Las licencias.** Ninguno de los dos binarios es copyleft.
+`openjpeg.wasm` es BSD-2-Clause (UCLouvain y colaboradores).
+`jbig2.wasm` está compilado desde el decodificador de **PDFium**, no
+desde el jbig2dec de Artifex como sugiere el nombre, y `LICENSE_JBIG2`
+lleva el aviso BSD-3-Clause de PDFium seguido del texto de Apache-2.0.
+Los avisos propios de Mozilla para sus envolturas son los dos archivos
+`LICENSE_PDFJS_*`. Los cuatro son licencias de atribución cuyos avisos
+tienen que viajar con los binarios, y por eso se descargan en `wasm/`
+junto a ellos y se repiten en `app/src/main/assets/licences.md`.
 
-## The Word and Markdown floors
+## Los mínimos de Word y Markdown
 
-`docx.html` and `md.html` show the same card as `pdf.html` when the WebView is too
-old for the library that draws them: below Chromium 80 for docx-preview and 93 for
-marked, which are `DOCX_PREVIEW_MIN_CHROMIUM_MAJOR` and `MARKED_MIN_CHROMIUM_MAJOR`
-in `app/src/main/java/com/arjun/gander/WebViewFloor.kt`. Until issue #31 they had no
-floor, and on WebView 64 a .docx said "docx is not defined" and a .md "marked is not
-defined".
+`docx.html` y `md.html` muestran la misma tarjeta que `pdf.html` cuando
+el WebView es demasiado viejo para la biblioteca que los dibuja: por
+debajo de Chromium 80 para docx-preview y de 93 para marked, que son
+`DOCX_PREVIEW_MIN_CHROMIUM_MAJOR` y `MARKED_MIN_CHROMIUM_MAJOR` en
+`app/src/main/java/com/arjun/gander/WebViewFloor.kt` (ruta interna
+heredada del proyecto original). Hasta el issue #31 no tenían mínimo, y
+en WebView 64 un .docx decía "docx is not defined" y un .md "marked is
+not defined".
 
-Neither library publishes a minimum, so both numbers are measurements, and a
-measurement is of one file. `VendoredLibsTest` pins the SHA-256 of every file the
-two pages load, JSZip, DOMPurify and KaTeX included, and fails when a refetch changes one,
-which the newest-in-the-major fetches of marked and DOMPurify make likely. Measure
-the new file before updating its fingerprint:
+Ninguna de las dos bibliotecas publica un mínimo, así que ambos números
+son mediciones, y una medición es de un solo archivo. `VendoredLibsTest`
+fija el SHA-256 de cada archivo que cargan las dos páginas, incluidos
+JSZip, DOMPurify y KaTeX, y falla cuando una nueva descarga cambia uno,
+algo que las descargas de la versión más nueva dentro de la mayor, en el
+caso de marked y DOMPurify, hacen probable. Mide el archivo nuevo antes
+de actualizar su huella:
 
     node scripts/js-floor.mjs app/src/main/assets/viewer/lib/marked.umd.js
 
-It lists every construct newer than ES2015 with the Chromium that shipped it, which
-is exact, and the newer runtime names the file mentions, which are only candidates:
-a name in the file is not a call every document makes. marked's `Object.hasOwn` is
-one that counts: its check for a reference link runs on any text with a bracket in it,
-as plain as "see [1]", which is why its floor is 93 rather than the 84 its syntax
-alone would give. JSZip
-and DOMPurify parse as ES2015 and reach for newer names only behind `typeof` checks,
-so neither sets a floor today, and KaTeX parses from Chromium 51.
+Lista cada construcción más nueva que ES2015 con el Chromium que la
+incluyó, lo cual es exacto, y los nombres de tiempo de ejecución más
+nuevos que el archivo menciona, que son solo candidatos: un nombre en el
+archivo no es una llamada que haga cada documento. El `Object.hasOwn` de
+marked es uno que sí cuenta: su comprobación de un enlace de referencia
+se ejecuta sobre cualquier texto que lleve un corchete, algo tan simple
+como "see [1]", y por eso su mínimo es 93 en lugar del 84 que daría solo
+su sintaxis. JSZip y DOMPurify se analizan como ES2015 y buscan nombres
+más nuevos solo detrás de comprobaciones `typeof`, así que hoy ninguno
+de los dos fija un mínimo, y KaTeX se analiza desde Chromium 51.
 
 ## KaTeX
 
-KaTeX draws the formulas in a Markdown file (issue #83). `md-math.js` loads it only for a file
-that has one, so other Markdown pays nothing for it at runtime.
+KaTeX dibuja las fórmulas de un archivo Markdown (issue #83).
+`md-math.js` lo carga solo para un archivo que tiene alguna, así que el
+resto del Markdown no paga nada por él en tiempo de ejecución.
 
-Twelve of its twenty fonts ship: Main, Math, AMS, Caligraphic and the four Size fonts, which
-cover common notation, the stretched brackets and the roots. Fraktur, script, sans-serif and
-typewriter letters (`\mathfrak`, `\mathscr`, `\mathsf`, `\mathtt`) fall back to the page's
-own font. Shipping the other eight costs 124 KB more.
+Se distribuyen doce de sus veinte fuentes: Main, Math, AMS, Caligraphic
+y las cuatro fuentes Size, que cubren la notación común, los paréntesis
+estirados y las raíces. Las letras Fraktur, script, sans-serif y de
+máquina de escribir (`\mathfrak`, `\mathscr`, `\mathsf`, `\mathtt`) caen
+a la fuente propia de la página. Distribuir las otras ocho cuesta 124 KB
+más.
 
-The fonts are under the SIL OFL 1.1, as each file's own licence field says, although the
-katex-fonts repository's LICENSE file is MIT. They derive from the MathJax fonts, so
-`licences.md` follows the files and carries the OFL.
+Las fuentes están bajo la SIL OFL 1.1, como dice el campo de licencia de
+cada archivo, aunque el archivo LICENSE del repositorio katex-fonts es
+MIT. Derivan de las fuentes de MathJax, así que `licences.md` sigue a
+los archivos y lleva la OFL.
 
-Temml, which hands TeX to the WebView's own MathML, was measured and not taken. Android ships
-no font with an OpenType MATH table, so brackets don't stretch and scripts sit wrong without
-one, and a math font subset to cover common notation is 240 KB, as much as KaTeX's fonts. It
-also needs Chromium 109, where KaTeX parses from 51.
+Temml, que entrega el TeX al MathML propio del WebView, se midió y no se
+tomó (decisión heredada del proyecto original). Android no distribuye
+ninguna fuente con una tabla MATH de OpenType, así que sin una los
+paréntesis no se estiran y los índices quedan mal puestos, y una fuente
+matemática recortada para cubrir la notación común pesa 240 KB, tanto
+como las fuentes de KaTeX. Además necesita Chromium 109, donde KaTeX se
+analiza desde el 51.
 
-## Before upgrading docx-preview
+## Antes de actualizar docx-preview
 
-docx-preview stays as upstream ships it, so `docx.js`, `docx-pages.js` and `docx-lines.js`
-change it from outside, through the `h` option, which it calls as the renderer's own method.
-From there they replace fourteen renderer methods by name: `renderRun` (subscript runs drawn
-twice, docxjs#233, and the page-number fields), `splitBySection`, `groupByPageBreaks`,
-`createPageElement`, `renderHeaderFooter`, `renderParagraph` and `renderTableRow` (Word's own
-pages, issue #47), `renderText` and `createSectionContent` (measured pages, issue #55),
-`refreshTabStops` (tabs lined up when Gander says, not on docx-preview's timer, with the page
-laid out once for each tab a paragraph holds rather than once a tab, and again, a tab at a
-time, for the paragraphs a float moved), `renderFootnoteReference`
-and `renderNotes` (footnotes numbered through the document, each listed once), `styleToString`
-(lines as Word sets them), and `renderTableCell` (a cell whose text direction is `lrTb`, Word's
-plain left-to-right text, drawn on its side). They call two more as they are: `findStyle`, for
-a paragraph's style and the styles it is `basedOn`, and `isPageBreakSection`, for whether a
-continuous section still starts a page. The names survive minification. Check that each still
-exists in a new file, with the same arguments, before upgrading.
+docx-preview se queda tal como lo distribuye su proyecto de origen, así
+que `docx.js`, `docx-pages.js` y `docx-lines.js` lo cambian desde fuera,
+a través de la opción `h`, a la que llama como método propio del
+renderizador. (Esos ajustes vienen del proyecto original.) Desde ahí
+reemplazan catorce métodos del renderizador por nombre: `renderRun`
+(fragmentos en subíndice dibujados dos veces, docxjs#233, y los campos de
+número de página), `splitBySection`, `groupByPageBreaks`,
+`createPageElement`, `renderHeaderFooter`, `renderParagraph` y
+`renderTableRow` (las páginas propias de Word, issue #47), `renderText` y
+`createSectionContent` (páginas medidas, issue #55), `refreshTabStops`
+(las tabulaciones se alinean cuando la app lo indica, no con el
+temporizador de docx-preview, con la página maquetada una vez por cada
+tabulación que tenga un párrafo en lugar de una vez por tabulación, y de
+nuevo, tabulación a tabulación, para los párrafos que un elemento
+flotante movió), `renderFootnoteReference` y `renderNotes` (notas al pie
+numeradas a lo largo del documento, cada una listada una vez),
+`styleToString` (las líneas como las pone Word) y `renderTableCell` (una
+celda cuya dirección de texto es `lrTb`, el texto corriente de Word de
+izquierda a derecha, dibujada de lado). Llaman a dos más tal cual están:
+`findStyle`, para el estilo de un párrafo y los estilos en los que está
+`basedOn`, e `isPageBreakSection`, para saber si una sección continua
+aun así empieza una página. Los nombres sobreviven a la minificación.
+Comprueba que cada uno sigue existiendo en un archivo nuevo, con los
+mismos argumentos, antes de actualizar.
 
-Then read upstream's changes method by method. `splitBySection`, `groupByPageBreaks` and
-`refreshTabStops` are replaced whole and never call upstream's, so a fix inside them never
-reaches Gander: 0.4.1's fix for a paragraph's own "page break before" was one, and
-`splitPieces` in `docx-pages.js` already did the same. The other eleven call upstream's, so a
-fix inside them does reach Gander: 0.4.1's fix in `renderHeaderFooter`, which draws an even
-page's own header only when the file asks for different odd and even pages, was one.
+Después lee los cambios del proyecto de origen método por método.
+`splitBySection`, `groupByPageBreaks` y `refreshTabStops` se reemplazan
+enteros y nunca llaman a los del proyecto de origen, así que una
+corrección dentro de ellos nunca llega a la app: la corrección de la
+0.4.1 para el «salto de página antes» propio de un párrafo fue una, y
+`splitPieces` en `docx-pages.js` ya hacía lo mismo. Los otros once sí
+llaman a los del proyecto de origen, así que una corrección dentro de
+ellos sí llega: la corrección de la 0.4.1 en `renderHeaderFooter`, que
+dibuja el encabezado propio de una página par solo cuando el archivo
+pide páginas pares e impares distintas, fue una.
 
-The tab pass is upstream's, copied. `vwTabPlan` and `vwSetTab` in `docx-pages.js` are its
-`updateTabStop` (minified to `We`), cut where it stops reading and starts writing, and
-`vwPointsPerPixel` is the probe its pass measures points with, so a change upstream makes to
-how a tab is lined up has to be copied by hand. The copy makes one change: a right or centred
-tab with nothing drawn after it, as at the end of a contents line, is placed from its own end
-and never narrower than nothing, where upstream read the empty range after it as a box at the
-page's left edge and drew the tab past its line. The copy also reads in a different order:
-upstream reads each tab after every tab before it is set, where `vwLineUpTabs` reads one tab
-of every paragraph before any moves, so where the page holds a float, beside which a paragraph's
-growth moves the lines below it, it reads the page once more after its rounds and lines up the
-paragraphs the float moved one at a time, as upstream reads them. The replacement reads the renderer's `currentTabs`,
-each with its `span` and its paragraph's `stops`, each stop's `position`, `leader` and `style`,
-and `defaultTabSize`, and finds what upstream floats by the inline `float` it sets on an
-anchored drawing, a drop cap and a floating table. `test_docx_pages.py` fails if the copy and
-upstream's pass line up a file's other tabs differently, beside a float too.
+La pasada de tabulaciones es la del proyecto de origen, copiada.
+`vwTabPlan` y `vwSetTab` en `docx-pages.js` son su `updateTabStop`
+(minificado como `We`), cortado donde deja de leer y empieza a escribir,
+y `vwPointsPerPixel` es la sonda con la que su pasada mide los puntos,
+así que un cambio que el proyecto de origen haga en cómo se alinea una
+tabulación hay que copiarlo a mano. La copia hace un cambio: una
+tabulación derecha o centrada sin nada dibujado después, como al final de
+una línea de un índice, se coloca desde su propio extremo y nunca más
+estrecha que nada, donde el proyecto de origen leía el rango vacío que la
+seguía como una caja en el borde izquierdo de la página y dibujaba la
+tabulación más allá de su línea. La copia también lee en otro orden: el
+proyecto de origen lee cada tabulación después de fijar todas las que la
+preceden, mientras que `vwLineUpTabs` lee una tabulación de cada párrafo
+antes de que ninguna se mueva, así que donde la página tiene un elemento
+flotante, junto al cual el crecimiento de un párrafo mueve las líneas que
+están debajo, lee la página una vez más después de sus rondas y alinea
+los párrafos que el flotante movió de uno en uno, tal como los lee el
+proyecto de origen. El reemplazo lee el `currentTabs` del renderizador,
+cada uno con su `span` y los `stops` de su párrafo, y de cada stop su
+`position`, su `leader` y su `style`, y también `defaultTabSize`, y
+encuentra lo que el proyecto de origen hace flotar por el `float` en
+línea que pone en un dibujo anclado, una letra capital y una tabla
+flotante. `test_docx_pages.py` falla si la copia y la pasada del proyecto
+de origen alinean de forma distinta las demás tabulaciones de un
+archivo, también junto a un flotante.
 
-Two of them lean on how upstream's work inside. `renderNotes(ids, map)` lists the notes of
-`ids` that `map` holds, in that order, returns the list for its caller to add, and is told
-footnotes from endnotes by `map` being the renderer's `footnoteMap`. And `vwPages.pageRoom`
-calls `createPageElement` and `renderHeaderFooter` itself, with the renderer's `className`,
-to draw a page out of sight and measure the room it leaves.
+Dos de ellos se apoyan en cómo funciona por dentro el trabajo del
+proyecto de origen. `renderNotes(ids, map)` lista las notas de `ids` que
+`map` contiene, en ese orden, devuelve la lista para que quien lo llama
+la añada, y distingue las notas al pie de las notas finales porque `map`
+sea el `footnoteMap` del renderizador. Y `vwPages.pageRoom` llama él
+mismo a `createPageElement` y a `renderHeaderFooter`, con el `className`
+del renderizador, para dibujar una página fuera de la vista y medir el
+espacio que deja.
 
-`docx-lines.js` also rewrites the style objects `h` receives for `p` and `span`, so it reads
-the three forms `parseSpacing` writes for `line-height`: a bare number for "auto",
-`calc(100% + <length>)` for "atLeast" and a length for "exact". It reads the theme's fonts
-from the `--docx-<name>-font` properties `renderTheme` writes, the paragraph mark's
-`runProps.fontSize`, and the class `processStyleName` gives a style, `docx_` and its id.
-`docx.js` draws through `parseAsync` and `renderDocument`, the two halves of `renderAsync`,
-with `keepOrigin` set, so that `docx-lines.js` reads `contextualSpacing` from the styles
-part's `_xmlDocument` rather than parsing `styles.xml` again, then clears every part's in
-`document.parts`. `test_docx_lines.py` fails if any of these change shape.
+`docx-lines.js` también reescribe los objetos de estilo que `h` recibe
+para `p` y `span`, así que lee las tres formas que `parseSpacing`
+escribe para `line-height`: un número a secas para "auto",
+`calc(100% + <length>)` para "atLeast" y una longitud para "exact". Lee
+las fuentes del tema desde las propiedades `--docx-<name>-font` que
+escribe `renderTheme`, el `runProps.fontSize` de la marca de párrafo, y
+la clase que `processStyleName` le da a un estilo, `docx_` y su id.
+`docx.js` dibuja a través de `parseAsync` y `renderDocument`, las dos
+mitades de `renderAsync`, con `keepOrigin` activado, para que
+`docx-lines.js` lea `contextualSpacing` desde el `_xmlDocument` de la
+parte de estilos en lugar de analizar `styles.xml` otra vez, y después
+limpia el de cada parte en `document.parts`. `test_docx_lines.py` falla
+si cualquiera de estas cosas cambia de forma.
 
-They also read the shapes of the parsed document: a break whose `break` is
-`"lastRenderedPageBreak"`, a run's `fieldRun` with `complexField` (by `charType`) and
-`instruction` children, a paragraph's `sectionProps`, `styleName`, `pageBreakBefore`,
-`keepNext` and `keepLines`, a style's `paragraphProps` and `basedOn`, a section's `type`,
-`headerRefs` and `footerRefs` (each by its `type`), `pageNumber.start`, `pageNumber.format`
-and `columns.numberOfColumns`, a row's `isHeader`, which is null for Word's
-`<w:tblHeader/>`, and the page count Word saved, `document.extendedPropsPart.props.pages`.
-For measured pages, `vwNumberModel` walks `documentPart.body` by each node's `type` and
-`children`, and `vwAddTurns` writes runs holding that break into the parsed document before
-it is drawn again, so docx-preview has to draw nodes it did not parse. The rest of a
-paragraph a page cuts in two gets a `className`, which docx-preview draws as its class.
-`test_docx_pages.py` fails if the pages stop splitting or numbering, or if a file that does
-not ask for different odd and even pages shows its even-page header. Once upstream releases
-the fix for #233 (PR #234), `drawRunsOnce` can go.
+También leen las formas del documento analizado: un salto cuyo `break`
+es `"lastRenderedPageBreak"`, el `fieldRun` de un fragmento con hijos
+`complexField` (por `charType`) e `instruction`, el `sectionProps`, el
+`styleName`, el `pageBreakBefore`, el `keepNext` y el `keepLines` de un
+párrafo, el `paragraphProps` y el `basedOn` de un estilo, el `type` de
+una sección, sus `headerRefs` y `footerRefs` (cada uno por su `type`),
+`pageNumber.start`, `pageNumber.format` y `columns.numberOfColumns`, el
+`isHeader` de una fila, que es null para el `<w:tblHeader/>` de Word, y
+el número de páginas que Word guardó,
+`document.extendedPropsPart.props.pages`. Para las páginas medidas,
+`vwNumberModel` recorre `documentPart.body` por el `type` y los
+`children` de cada nodo, y `vwAddTurns` escribe en el documento
+analizado, antes de que se dibuje otra vez, fragmentos que contienen ese
+salto, así que docx-preview tiene que dibujar nodos que no analizó. El
+resto de un párrafo que una página corta en dos recibe un `className`,
+que docx-preview dibuja como su clase. `test_docx_pages.py` falla si las
+páginas dejan de dividirse o de numerarse, o si un archivo que no pide
+páginas pares e impares distintas muestra su encabezado de página par.
+Una vez que el proyecto de origen publique la corrección de #233
+(PR #234), `drawRunsOnce` podrá irse.
 
-Print leans on how docx-preview lays out a page. `renderHeaderFooter` sets the footer in
-the bottom margin with a negative `margin-bottom`, `calc(<footer> - <bottom>)` from the
-section's `pageMargins`, and docx-preview's own stylesheet makes each page a flex column
-whose `article` has `margin-bottom: auto`, which holds the footer at the foot of the page.
-`vwPrintFooters` in `docx.js` reads that margin to give the page, in print, the part of its
-bottom margin the footer reaches into. `test_print.py` fails if a Word page with a footer
-prints on two sheets, or if its footer moves in print.
+La impresión se apoya en cómo docx-preview maqueta una página.
+`renderHeaderFooter` pone el pie en el margen inferior con un
+`margin-bottom` negativo, `calc(<footer> - <bottom>)` a partir de los
+`pageMargins` de la sección, y la hoja de estilos propia de docx-preview
+hace de cada página una columna flex cuyo `article` tiene
+`margin-bottom: auto`, lo que mantiene el pie al pie de la página.
+`vwPrintFooters` en `docx.js` lee ese margen para darle a la página, al
+imprimir, la parte de su margen inferior hasta la que llega el pie.
+`test_print.py` falla si una página de Word con pie se imprime en dos
+hojas, o si su pie se mueve al imprimir.
 
-`test_docx.py` fails if a cell set `lrTb` is drawn vertical, or a cell set `tbRl` or `btLr`
-is not. `drawLrTbAcross` can go once a release reads `lrTb` as horizontal text; 0.4.1,
-which is upstream's c533f38 (21 September 2026), still reads it as vertical.
+`test_docx.py` falla si una celda puesta en `lrTb` se dibuja vertical, o
+si una celda puesta en `tbRl` o `btLr` no se dibuja así.
+`drawLrTbAcross` podrá irse cuando una versión lea `lrTb` como texto
+horizontal; la 0.4.1, que es el c533f38 del proyecto de origen (21 de
+septiembre de 2026), todavía lo lee como vertical.
 
-## PPTXjs's five changes
+## Los cinco cambios de PPTXjs
 
-`pptx/pptxjs.js` is upstream's 1.21.1 with five changes, all in `scripts/pptxjs.patch`, which
-`fetch-viewer-libs.sh` applies after each fetch, stopping if upstream's file has moved under
-it. Everything else is still put right from outside, in `pptx.js`, as the package opens.
+`pptx/pptxjs.js` es la 1.21.1 del proyecto de origen con cinco cambios,
+todos en `scripts/pptxjs.patch`, que `fetch-viewer-libs.sh` aplica
+después de cada descarga, deteniéndose si el archivo del proyecto de
+origen se ha movido debajo de él. (Esos cinco cambios son trabajo del
+proyecto original, heredado aquí tal cual.) Todo lo demás se sigue
+arreglando desde fuera, en `pptx.js`, cuando el paquete se abre.
 
-The first is two catches added for issue #48, each marked `Gander, #48`. One is in
-`processNodesInSlide`, which every shape comes through, a group's members and a layout's or
-master's included; the other is around each chart nv.d3 draws once the slides are built. A
-shape or chart PPTXjs throws on is left out and the rest of the deck drawn, where the throw
-put the error card up in place of every slide, and `window.vwLeftOut` lists what was left
-out. The first catch keeps the shape's place as an empty block marked with what it was
-(`missingPlace`), and the second marks the chart's own box, so that `pptx.js` can put a box
-there saying what is missing. `test_pptx.py` fails if either catch goes, or either mark.
+El primero son dos catch añadidos para el issue #48, cada uno marcado
+`Gander, #48` (marca interna heredada en el código parcheado). Uno está
+en `processNodesInSlide`, por donde pasa cada forma, incluidos los
+miembros de un grupo y los de un diseño o un patrón; el otro está
+alrededor de cada gráfico que nv.d3 dibuja una vez construidas las
+diapositivas. Una forma o un gráfico con el que PPTXjs lanza una
+excepción se deja fuera y se dibuja el resto de la presentación, donde la
+excepción ponía la tarjeta de error en lugar de cada diapositiva, y
+`window.vwLeftOut` lista lo que quedó fuera. El primer catch conserva el
+lugar de la forma como un bloque vacío marcado con lo que era
+(`missingPlace`), y el segundo marca la caja propia del gráfico, para que
+`pptx.js` pueda poner ahí una caja que diga qué falta. `test_pptx.py`
+falla si cualquiera de los dos catch desaparece, o cualquiera de las dos
+marcas.
 
-The second, marked `Gander:`, is `base64ArrayBuffer`, which writes each picture out as the
-text of a data: URL. Upstream added four characters at a time, so each picture became a chain
-of short strings, and PPTXjs holds every slide's pictures before it draws any. A deck of
-photos then needed many times its pictures' size in memory, and the viewer crashed on phones
-with little of it. Gander's version hands the bytes to `btoa` in 32 KB pieces and returns the
-same text. `test_pptx.py` checks that text against Python's base64, and opens a deck of
-photos under a small JavaScript heap.
+El segundo, marcado `Gander:` (marca interna heredada), es
+`base64ArrayBuffer`, que escribe cada imagen como el texto de una URL
+data:. El proyecto de origen añadía cuatro caracteres cada vez, así que
+cada imagen se convertía en una cadena de textos cortos, y PPTXjs guarda
+las imágenes de cada diapositiva antes de dibujar ninguna. Una
+presentación de fotos necesitaba entonces muchas veces el tamaño de sus
+imágenes en memoria, y el visor se cerraba en teléfonos con poca. La
+versión heredada del proyecto original entrega los bytes a `btoa` en
+trozos de 32 KB y devuelve el mismo texto. `test_pptx.py` comprueba ese
+texto contra el base64 de Python, y abre una presentación de fotos bajo
+un heap de JavaScript pequeño.
 
-The third, marked `Gander, #86`, is in how pies are drawn. Upstream drew no doughnut chart, and
-named a pie's slices by their numbers in nv.d3's own colours. A doughnut now goes to nv.d3's
-pie with its hole, and both are named by their categories, with the XML's entities turned back
-into text. `vwSlices` gives each slice the fill the deck gives it, else the theme's accents in
-turn as Office does, and the labels the chart asks for: percentages, values, names or none.
-`test_pptx.py` checks names, fills, holes and labels on `slices.pptx`.
+El tercero, marcado `Gander, #86` (marca interna heredada), está en cómo
+se dibujan los gráficos circulares. El proyecto de origen no dibujaba
+ningún gráfico de anillo, y nombraba las porciones de un circular por sus
+números en los colores propios de nv.d3. Ahora un anillo va al circular
+de nv.d3 con su hueco, y ambos se nombran por sus categorías, con las
+entidades del XML vueltas a convertir en texto. `vwSlices` le da a cada
+porción el relleno que le da la presentación, y si no, los acentos del
+tema por turnos, como hace Office, y las etiquetas que pide el gráfico:
+porcentajes, valores, nombres o ninguna. `test_pptx.py` comprueba
+nombres, rellenos, huecos y etiquetas en `slices.pptx`.
 
-The fourth, marked `Gander:`, is in `genTextBody`. PPTXjs gathers a paragraph's runs and then
-its fields, such as a slide number, and put them back in the paragraph's order only when the
-paragraph had a line break, so a field came after the words that follow it: "Page 1 of 2" was
-drawn "Page  of 21". The runs and fields are now always put in order. `test_pptx.py` checks
-`slide-numbers.pptx`.
+El cuarto, marcado `Gander:` (marca interna heredada), está en
+`genTextBody`. PPTXjs reúne los fragmentos de un párrafo y después sus
+campos, como un número de diapositiva, y los volvía a poner en el orden
+del párrafo solo cuando el párrafo tenía un salto de línea, así que un
+campo quedaba después de las palabras que lo siguen: "Page 1 of 2" se
+dibujaba "Page  of 21". Ahora los fragmentos y los campos siempre se
+ponen en orden. `test_pptx.py` comprueba `slide-numbers.pptx`.
 
-The fifth, marked `Gander:`, is in `getFontType`. A run's font name goes into a quoted
-`style` attribute as the deck gives it, so a crafted name could close the attribute and add
-markup or styles of its own. The name now keeps only letters, digits, spaces, dots and
-dashes. `test_pptx.py` opens a deck whose font name tries it.
+El quinto, marcado `Gander:` (marca interna heredada), está en
+`getFontType`. El nombre de fuente de un fragmento entra en un atributo
+`style` entre comillas tal como lo da la presentación, así que un nombre
+preparado a propósito podría cerrar el atributo y añadir marcado o
+estilos propios. Ahora el nombre conserva solo letras, dígitos, espacios,
+puntos y guiones. `test_pptx.py` abre una presentación cuyo nombre de
+fuente lo intenta.
 
-Upstream's `js/dingbat.js` is not shipped. PPTXjs looks a Wingdings 2 or 3 bullet up in its
-global `dingbat_unicode` and throws when there is none, and many of the characters upstream's
-table gives are ones a phone has no glyph for. `pptx.js` makes that table from
-`symbol-fonts.js` instead, and since it rewrites such bullets as the package opens, only a
-part DOMParser cannot read still reaches it.
+El `js/dingbat.js` del proyecto de origen no se distribuye. PPTXjs busca
+una viñeta de Wingdings 2 o 3 en su global `dingbat_unicode` y lanza una
+excepción cuando no lo hay, y muchos de los caracteres que da la tabla
+del proyecto de origen son de los que un teléfono no tiene glifo.
+`pptx.js` hace esa tabla desde `symbol-fonts.js` en su lugar, y como
+reescribe esas viñetas cuando el paquete se abre, solo una parte que
+DOMParser no puede leer llega todavía hasta ella.
 
-The file keeps upstream's Windows line endings, and so does the patch. A script that writes
-it back with Unix ones, as Python's text mode does, leaves git showing every line changed.
+El archivo conserva los saltos de línea de Windows del proyecto de
+origen, y el parche también. Un script que lo reescriba con los de Unix,
+como hace el modo de texto de Python, deja a git mostrando cada línea
+como cambiada.
 
-## Before upgrading pdf.js
+## Antes de actualizar pdf.js
 
-`pdf.html` is the only viewer loaded as an ES module, and a module the WebView
-cannot parse never runs, so the page has no way to report the problem from inside
-itself. That makes the Chromium floor a fact to check rather than a preference.
+`pdf.html` es el único visor que se carga como módulo ES, y un módulo que
+el WebView no puede analizar nunca se ejecuta, así que la página no tiene
+manera de reportar el problema desde dentro de sí misma. Eso hace que el
+mínimo de Chromium sea un hecho que hay que comprobar, y no una
+preferencia.
 
-- The legacy build of 6.5.438 supports **Chromium 125 and newer**: pdf.js 6.0
-  set that floor in PR 21152, the same number the FAQ gave for 5.7.284. That
-  number is `PDFJS_MIN_CHROMIUM_MAJOR` in
-  `app/src/main/java/com/arjun/gander/WebViewFloor.kt`, compared against the
-  WebView actually in use. Below it, `pdfRoute` in the same file sends a PDF to
-  the simple view, drawn by Android's own `PdfRenderer` in an isolated process,
-  where the WebView can't be updated. Elsewhere `pdf.html` shows a card explaining
-  that Android System WebView needs updating, with a button for the simple view
-  from Android 9, instead of loading the renderer.
-- **Every viewer page runs under the Content Security Policy in `ViewerPolicy.kt`.**
-  It allows no eval and no fetch off the page's own host, and allows WebAssembly,
-  which the worker compiles for its JPEG 2000 and JBIG2 decoders and for every
-  PostScript function a PDF carries. A new version that needs anything else is
-  refused quietly: the browser reports it and the page carries on without it. The
-  viewer tests fail on any such report from a page, but the worker takes its policy
-  from the header ViewerActivity sends, which the test server does not, so only the
-  device tests see what the worker is refused.
-- **Chromium 138 is the ceiling on Android 8.0, 8.1 and 9.0.** Chromium 139
-  requires Android 10, so those releases will never receive a newer WebView, and
-  minSdk here is 26. A pdf.js version needing more than 138 therefore does not
-  degrade on API 26 to 28, it ends pdf.js there: Android 9 would be left with the
-  simple view, and Android 8, which has none, with no PDFs at all. Check the new
-  version's floor first: if it is above 138, this is a decision about those phones,
-  not a version bump, and `pdfRoute` would have to treat them as locked.
+- La compilación legacy de la 6.5.438 admite **Chromium 125 y más
+  nuevo**: pdf.js 6.0 fijó ese mínimo en el PR 21152, el mismo número que
+  las preguntas frecuentes daban para la 5.7.284. Ese número es
+  `PDFJS_MIN_CHROMIUM_MAJOR` en
+  `app/src/main/java/com/arjun/gander/WebViewFloor.kt` (ruta interna
+  heredada), comparado contra el WebView que esté realmente en uso. Por
+  debajo de él, `pdfRoute`, en el mismo archivo, manda un PDF a la vista
+  simple, dibujada por el `PdfRenderer` propio de Android en un proceso
+  aislado, donde el WebView no se puede actualizar. En los demás casos,
+  `pdf.html` muestra una tarjeta que explica que Android System WebView
+  necesita actualizarse, con un botón para la vista simple desde Android
+  9, en lugar de cargar el renderizador.
+- **Cada página del visor se ejecuta bajo la Content Security Policy de
+  `ViewerPolicy.kt`.** No permite eval ni ningún fetch fuera del host
+  propio de la página, y permite WebAssembly, que el worker compila para
+  sus decodificadores de JPEG 2000 y JBIG2 y para cada función PostScript
+  que lleve un PDF. Una versión nueva que necesite cualquier otra cosa se
+  rechaza en silencio: el navegador lo reporta y la página sigue sin
+  ella. Las pruebas del visor fallan ante cualquier reporte así de una
+  página, pero el worker toma su política de la cabecera que envía
+  ViewerActivity, que el servidor de pruebas no envía, así que solo las
+  pruebas en dispositivo ven lo que se le rechaza al worker.
+- **Chromium 138 es el techo en Android 8.0, 8.1 y 9.0.** Chromium 139
+  exige Android 10, así que esas versiones nunca recibirán un WebView más
+  nuevo, y el minSdk aquí es 26. Una versión de pdf.js que necesite más de
+  138, por tanto, no se degrada en las API 26 a 28: ahí pone fin a pdf.js.
+  Android 9 se quedaría con la vista simple, y Android 8, que no tiene
+  ninguna, sin PDF en absoluto. Comprueba primero el mínimo de la versión
+  nueva: si está por encima de 138, esto es una decisión sobre esos
+  teléfonos, no una subida de versión, y `pdfRoute` tendría que tratarlos
+  como bloqueados.
 
-- **The text layer CSS in `pdf.html` is a contract, and it fails silently.** pdf.js
-  writes only `left`, `top`, `font-family` and three custom properties on each span:
-  `--font-height`, `--scale-x` and `--rotate`. It never writes `font-size` or
-  `transform`; the stylesheet has to turn those properties into both, and the scale
-  hook in 6.5.438 is `--total-scale-factor` (the older `--scale-factor` is not read).
-  Get any of it wrong and nothing throws and nothing looks broken, because the text is
-  transparent and the picture underneath is still correct. It shows up only as a
-  selection covering the wrong words or a search highlight stopping short of the word
-  it found. The upstream rules are in `web/pdf_viewer.css` of the same version; diff
-  the `.textLayer` block against the one in `pdf.html` on any upgrade.
+- **El CSS de la capa de texto en `pdf.html` es un contrato, y falla en
+  silencio.** pdf.js escribe solo `left`, `top`, `font-family` y tres
+  propiedades personalizadas en cada span: `--font-height`, `--scale-x` y
+  `--rotate`. Nunca escribe `font-size` ni `transform`; la hoja de
+  estilos tiene que convertir esas propiedades en ambas cosas, y el
+  gancho de escala en la 6.5.438 es `--total-scale-factor` (el más viejo
+  `--scale-factor` no se lee). Equivócate en cualquiera de ellas y nada
+  lanza una excepción y nada se ve roto, porque el texto es transparente
+  y la imagen que hay debajo sigue siendo correcta. Se nota solo como una
+  selección que cubre las palabras equivocadas o un resaltado de búsqueda
+  que se queda corto respecto a la palabra que encontró. Las reglas del
+  proyecto de origen están en `web/pdf_viewer.css` de la misma versión;
+  compara el bloque `.textLayer` contra el de `pdf.html` en cualquier
+  actualización.
 
-- **The text layer's font is a second contract, and it fails the same silent way.**
-  `pdf.mjs` rewrites `textContent.styles[key].fontFamily` to the PDF's own embedded
-  face as the chunks stream past, so pdf.js measures each run in the typeface the page
-  was set in rather than in a generic. Without it, `--scale-x` corrects a run's total
-  width and leaves every character position inside it wrong, which is a search
-  highlight landing short. Five things about 6.5.438 make it work, and none is
-  documented API:
-  - `textContent.styles` is keyed by `font.loadedName`, and `item.fontName` is that
-    same key, so the mapping is direct rather than a lookup.
-  - Embedded faces are registered as `new FontFace(font.loadedName, font.data, {})`,
-    awaited inside `page.render()`. `pdf.mjs` builds the text layer only after the
-    canvas render resolves, which is what makes the face present.
-  - The name spaces are disjoint: embedded fonts are `g_d<n>_f<n>`, substituted system
-    fonts `g_d<n>_s<n>`, failures `g_font_error`. That is what makes the
-    `document.fonts` test exact rather than a guess, and what keeps a non-embedded
-    document behaving as it did before.
-  - `adjustMapping()` remaps every glyph into a Private Use Area for the canvas, but
-    also carries a `toUnicodeExtraMap` that `createCmapTable()` writes into the same
-    cmap. That second set of entries is the only reason the face can render the text
-    layer's Unicode at all. If it goes, this stops working and nothing says so.
-  - The rebuilt font keeps no `GSUB`, `GPOS` or `kern`, so the browser applies no
-    ligatures and no kerning and lays a run out on bare `hmtx` advances, the model
-    the PDF itself used. Do not add `font-kerning` or `font-variant-ligatures`: pdf.js
-    measures on a canvas whose settings the stylesheet cannot reach, so disabling
-    shaping on one side only would desynchronise the measurement from the paint.
+- **La fuente de la capa de texto es un segundo contrato, y falla de la
+  misma manera silenciosa.** `pdf.mjs` reescribe
+  `textContent.styles[key].fontFamily` a la cara incrustada propia del PDF
+  a medida que pasan los trozos, así que pdf.js mide cada fragmento en la
+  tipografía en la que se compuso la página en lugar de en una genérica.
+  (Ese ajuste también viene del proyecto original.) Sin él, `--scale-x`
+  corrige el ancho total de un fragmento y deja mal cada posición de
+  carácter dentro de él, lo que es un resaltado de búsqueda que aterriza
+  corto. Cinco cosas de la 6.5.438 hacen que funcione, y ninguna es una
+  API documentada:
+  - `textContent.styles` está indexado por `font.loadedName`, y
+    `item.fontName` es esa misma clave, así que la correspondencia es
+    directa y no una búsqueda.
+  - Las caras incrustadas se registran como
+    `new FontFace(font.loadedName, font.data, {})`, esperadas dentro de
+    `page.render()`. `pdf.mjs` construye la capa de texto solo después de
+    que el dibujo del canvas se resuelve, que es lo que hace que la cara
+    esté presente.
+  - Los espacios de nombres son disjuntos: las fuentes incrustadas son
+    `g_d<n>_f<n>`, las fuentes del sistema sustituidas `g_d<n>_s<n>`, los
+    fallos `g_font_error`. Eso es lo que hace que la prueba de
+    `document.fonts` sea exacta y no una conjetura, y lo que mantiene a un
+    documento sin incrustar comportándose como antes.
+  - `adjustMapping()` reasigna cada glifo a una zona de uso privado para
+    el canvas, pero también lleva un `toUnicodeExtraMap` que
+    `createCmapTable()` escribe en el mismo cmap. Ese segundo conjunto de
+    entradas es la única razón por la que la cara puede dibujar el Unicode
+    de la capa de texto. Si desaparece, esto deja de funcionar y nada lo
+    dice.
+  - La fuente reconstruida no conserva `GSUB`, `GPOS` ni `kern`, así que
+    el navegador no aplica ligaduras ni interletraje y maqueta un
+    fragmento sobre los avances pelados de `hmtx`, el modelo que usó el
+    propio PDF. No añadas `font-kerning` ni `font-variant-ligatures`:
+    pdf.js mide en un canvas a cuyos ajustes la hoja de estilos no puede
+    llegar, así que desactivar el modelado solo de un lado
+    desincronizaría la medición respecto a la pintura.
 
-  Upstream proposed the same idea as PR #19230 and rejected it, on the grounds that it
-  breaks for non-embedded fonts and that a face need not carry every glyph. Both are
-  answered here by checking `document.fonts` on the display side instead of asserting
-  the name in the worker, and by keeping the generic behind the face as a real
-  fallback. Read that PR before undoing this, not instead of this note.
+  El proyecto de origen propuso la misma idea como PR #19230 y la rechazó,
+  con el argumento de que se rompe para las fuentes no incrustadas y de
+  que una cara no tiene por qué llevar cada glifo. Ambas cosas se
+  responden aquí comprobando `document.fonts` del lado de la pantalla en
+  lugar de afirmar el nombre en el worker, y manteniendo la genérica
+  detrás de la cara como un sustituto real. Lee ese PR antes de deshacer
+  esto, no en lugar de esta nota.
 
-- **Night mode's image coordinates are a third contract of the same shape.** Night mode
-  turns a finished page bitmap over and clips the photographs out of the pass, so they
-  stay as they were printed. Where the photographs are comes from `page.imageCoordinates`,
-  filled when a render is asked for with `recordImages: true`. Neither is documented API,
-  and the shape of the answer is not obvious:
-  - **Six numbers per image, and they are fractions, not pixels** - each one is a
-    proportion of the canvas that recorded them. That is what lets a zoom tile clip by
-    the numbers the full-page render produced, and what lets them survive `page.cleanup()`.
-  - **They are three corners of a parallelogram, not a rectangle**, so a rotated or
-    sheared placement is exact. The first corner is the one *between* the other two, so
-    the fourth is `B + C - A` and the area is the cross product of the two edges leaving
-    `A`. Read them as `[minX, minY, maxX, maxY]` and the clip lands somewhere else on the
-    page entirely.
-  - **Recording happens once per page object**, guarded by `!this.imageCoordinates`, and
-    the answer is kept. A second render of the same page measures nothing.
-  - **The array is `Float16Array` above Chromium 135 and `Float32Array` below it**, so the
-    precision available is not the same on every device the app supports. `imageQuads()`
-    rounds to whole pixels partly for that and partly because an unrounded clip edge is
-    antialiased, which leaves a grey hairline round every photograph.
-  - **Only `paintInlineImageXObject` records, and `paintImageXObject` delegates to it.**
-    `paintImageMaskXObject` does not, which is right: a stencil mask is bilevel line art
-    and has to keep turning over with the text. `paintImageXObjectRepeat` does not either,
-    so a tiled pattern turns over; that fails in the harmless direction.
+- **Las coordenadas de imagen del modo noche son un tercer contrato de la
+  misma forma.** El modo noche invierte el mapa de bits de una página ya
+  terminada y recorta las fotografías fuera de la pasada, para que se
+  queden tal como se imprimieron. Dónde están las fotografías sale de
+  `page.imageCoordinates`, que se rellena cuando se pide un dibujo con
+  `recordImages: true`. Ninguna de las dos cosas es una API documentada, y
+  la forma de la respuesta no es obvia:
+  - **Seis números por imagen, y son fracciones, no píxeles**: cada uno es
+    una proporción del canvas que los registró. Eso es lo que permite que
+    un mosaico de zoom recorte con los números que produjo el dibujo de la
+    página completa, y lo que les permite sobrevivir a `page.cleanup()`.
+  - **Son tres esquinas de un paralelogramo, no un rectángulo**, así que
+    una colocación girada o sesgada es exacta. La primera esquina es la
+    que está *entre* las otras dos, así que la cuarta es `B + C - A` y el
+    área es el producto cruzado de los dos bordes que salen de `A`. Léelos
+    como `[minX, minY, maxX, maxY]` y el recorte aterriza en otro sitio de
+    la página por completo.
+  - **El registro ocurre una vez por objeto de página**, protegido por
+    `!this.imageCoordinates`, y la respuesta se guarda. Un segundo dibujo
+    de la misma página no mide nada.
+  - **El arreglo es `Float16Array` por encima de Chromium 135 y
+    `Float32Array` por debajo**, así que la precisión disponible no es la
+    misma en cada dispositivo que la app admite. `imageQuads()` redondea a
+    píxeles enteros en parte por eso y en parte porque un borde de recorte
+    sin redondear lleva suavizado, lo que deja una línea gris finísima
+    alrededor de cada fotografía.
+  - **Solo `paintInlineImageXObject` registra, y `paintImageXObject`
+    delega en él.** `paintImageMaskXObject` no lo hace, lo cual es
+    correcto: una máscara de plantilla es arte lineal de dos niveles y
+    tiene que seguir invirtiéndose con el texto.
+    `paintImageXObjectRepeat` tampoco, así que un patrón en mosaico se
+    invierte; eso falla en la dirección inofensiva.
 
-  The failure mode is the usual one for this file: nothing throws. Pictures quietly start
-  turning over, or a rectangle of the page stops. What the rectangles are *used* for is not
-  pdf.js's business and is decided in `looksLikePaper()`, which measures each one and turns
-  over the ones that look like paper rather than like a photograph; two simpler rules were
-  tried and withdrawn first, and the comment above `imageQuads()` says which and why. Note
-  that the page is read back **once** for that, not once per image: the per-image version
-  measured 11 ms each on a phone against 0.04 ms on a desktop, so a page carrying sixty small
-  figures spent 684 ms deciding what they were and nothing on the desktop said so.
+  El modo de fallo es el de siempre en este archivo: nada lanza una
+  excepción. Las imágenes empiezan en silencio a invertirse, o un
+  rectángulo de la página deja de hacerlo. Para qué se *usan* los
+  rectángulos no es asunto de pdf.js y se decide en `looksLikePaper()`,
+  que mide cada uno e invierte los que parecen papel en lugar de una
+  fotografía; primero se probaron y se retiraron dos reglas más simples
+  (en el proyecto original), y el comentario encima de `imageQuads()` dice
+  cuáles y por qué. Fíjate en que la página se vuelve a leer **una vez**
+  para eso, no una vez por imagen: la versión por imagen medía 11 ms cada
+  una en un teléfono frente a 0.04 ms en un escritorio, así que una página
+  con sesenta figuras pequeñas pasaba 684 ms decidiendo qué eran y nada en
+  el escritorio lo decía.
 
-Bumping pdf.js means editing together the two `pdf.*.mjs` rows above, `PDFJS_VER` in
-`scripts/fetch-viewer-libs.sh`, and `PDFJS_MIN_CHROMIUM_MAJOR`. The card's
-wording lives in `app.js`, called from `pdf-setup.js`, and reads both version
-numbers out of the query string, so it needs no edit. It also reads `locked`,
-which says the reader has no way to update the WebView and selects wording that
-does not ask them to; that flag is about the phone rather than about pdf.js, so
-a version bump does not affect it either. The card's button for the simple view
-comes with `simple=1`, which `pdfCardOffersSimple` decides from the same floor,
-so it follows the constant too.
+Subir la versión de pdf.js significa editar juntas las dos filas
+`pdf.*.mjs` de arriba, `PDFJS_VER` en `scripts/fetch-viewer-libs.sh` y
+`PDFJS_MIN_CHROMIUM_MAJOR`. El texto de la tarjeta vive en `app.js`,
+llamado desde `pdf-setup.js`, y lee ambos números de versión de la cadena
+de consulta, así que no necesita ninguna edición. También lee `locked`,
+que dice que quien lee no tiene manera de actualizar el WebView y
+selecciona un texto que no se lo pide; esa bandera es sobre el teléfono y
+no sobre pdf.js, así que una subida de versión tampoco la afecta. El botón
+de la tarjeta para la vista simple viene con `simple=1`, que
+`pdfCardOffersSimple` decide a partir del mismo mínimo, así que también
+sigue a la constante.
 
-Notes for packagers (F-Droid and friends): the minified files are unmodified
-upstream distribution artifacts. If unminified sources are required, every
-project above publishes them at the linked repository, and the fetch script can
-be pointed at the unminified dist files where upstream provides them.
+Notas para quienes empaquetan (F-Droid y compañía): los archivos
+minificados son artefactos de distribución del proyecto de origen sin
+modificar. Si se exigen fuentes sin minificar, cada proyecto de arriba los
+publica en el repositorio enlazado, y el script de descarga se puede
+apuntar a los archivos dist sin minificar donde el proyecto de origen los
+ofrezca.

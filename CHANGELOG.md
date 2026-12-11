@@ -1,6 +1,59 @@
-# Changelog
+# Historial de cambios
 
-## Unreleased
+TodoVisor es una adaptación en español de [Gander](https://github.com/mokshablr/gander),
+de Arjun Maniyani, bajo licencia MIT. Arriba van los cambios de TodoVisor. Debajo, marcado
+como tal y sin retocar, queda el historial del proyecto original, porque el motor de
+visualización y casi todo lo que la app sabe abrir vienen de ahí.
+
+## TodoVisor, sin publicar todavía
+
+La primera versión pública está en preparación. Cuando salga, el APK estará en
+[Releases](https://github.com/bsolutionrd/TodoVisor/releases) y esta sección pasará a
+llevar su número de versión y su fecha.
+
+- **Nace TodoVisor**: un solo visor para todos tus archivos en Android, sin permisos, sin
+  internet, sin rastreo y sin anuncios. Nombre nuevo, `applicationId` definitivo
+  `com.todovisor` y textos en español latinoamericano.
+- **Identidad nueva**: ícono adaptativo Hoja + Lente, una hoja de documento con una lente de
+  aumento, con capa monocromática para los íconos temáticos de Android 13 o superior.
+- **Paleta Propuesta C**: azul tinta sobrio con verde hoja de acento, en modo claro y en modo
+  oscuro, con contraste WCAG AA y objetivos táctiles de al menos 48 dp. Views y Material 3.
+- **Inicio y recientes rediseñados**: tarjetas con miniatura, tamaño y progreso de lectura de
+  cada archivo. Puedes fijar, quitar o limpiar los recientes.
+- **Selector de tema dentro de la app**: claro, oscuro o el del sistema.
+- **Carpetas**: búsqueda por nombre, orden por nombre, tipo, fecha o tamaño, y chips para
+  filtrar por tipo.
+- **Visor más cómodo para leer**: un toque oculta las barras y deja el documento en pantalla
+  completa, puedes bloquear la rotación y ver los detalles del archivo abierto.
+- **Archivos desconocidos**: si un archivo no tiene un formato reconocido, TodoVisor ofrece
+  abrirlo como texto plano.
+- **Estrictamente un visor**: se elimina la papelera de fotos heredada. TodoVisor no edita ni
+  borra tus archivos.
+- **Repositorio en español**: README con botón de descarga del APK, CONTRIBUTING, SECURITY,
+  plantilla de reporte de errores y documentación técnica adaptados a TodoVisor. La licencia
+  MIT conserva el aviso original de Arjun Maniyani y agrega la línea de las modificaciones.
+- **Lo que no cambia**: cero permisos, ni siquiera `INTERNET`, verificado en cada compilación;
+  100 % offline; sin rastreo, sin anuncios y sin cuentas. La pantalla **Acerca de** le
+  pregunta a Android qué permisos tiene la app y te muestra la respuesta.
+
+La base es el `main` de Gander en `d709de40`, después de su 2.13, así que esta primera
+versión ya incluye los cambios que en el historial de abajo figuran como sin publicar en
+Gander: planos CAD `.dxf`, guardar una copia sin pisar archivos, retomar cada documento donde
+lo dejaste y las correcciones de seguridad y de visualización de esa lista.
+
+> El namespace de Kotlin sigue en `com.arjun.gander`, heredado del proyecto original. Es
+> interno: no se ve en la app ni en el teléfono.
+
+---
+
+## Historial de Gander, el proyecto original
+
+Lo que sigue es el historial de [Gander](https://github.com/mokshablr/gander), de Arjun
+Maniyani, tal como venía en el repositorio original y en su idioma. No son versiones de
+TodoVisor: son la historia del motor sobre el que TodoVisor está construido, y se conserva
+por crédito y para que cualquier cambio se pueda rastrear.
+
+### Unreleased
 
 - **CAD drawings open**: a `.dxf`, the file CAD programs, laser cutters and CNC machines
   exchange, opens as the drawing, fitted to the screen, in its own colours, with its text,
@@ -54,7 +107,7 @@
 - With Android System WebView older than 87, a spreadsheet's pictures, charts and text boxes sit
   where the sheet puts them, rather than all at its left edge.
 
-## 2.13 (2026-12-06)
+### 2.13 (2026-12-06)
 
 - Scrolling down a document takes the clock away with the title bar, and the Back, Home and
   Recents buttons if your phone shows them, so the page fills the whole screen; they come back
@@ -76,7 +129,7 @@
 - A long line in a Markdown file's code block wraps to fit the screen, as a text file's lines
   do, rather than running off the side to be scrolled to (#97, thanks @sonichy).
 
-## 2.12 (2026-11-29)
+### 2.12 (2026-11-29)
 
 - Markdown files draw their formulas, where the TeX showed as written (#83, thanks @26heij).
   A formula can sit between `$$` or `\[ \]` on lines of its own, between `$` or `\( \)` within
@@ -125,7 +178,7 @@
 - A to-do list in a Markdown file shows each item's checkbox where its bullet would be, as GitHub
   shows it, where the item had a bullet and then the box (#89, thanks @sonichy).
 
-## 2.11 (2026-11-24)
+### 2.11 (2026-11-24)
 
 - Videos and audio in a folder you added in Gander can be deleted as photos can, from the
   folder's list: hold one down or use Select files in the menu, pick photos, videos and audio
@@ -150,7 +203,7 @@
   menu, with the chapter you are in marked. The button at the top of a chapter has gone, as the
   menu is where Contents is for every kind of document.
 
-## 2.10 (2026-11-15)
+### 2.10 (2026-11-15)
 
 - Several photos in a folder you added in Gander can be deleted together, with one prompt from
   Android for all of them, where each photo brought the prompt up again (#75, thanks @0xlne).
@@ -183,7 +236,7 @@
   marked a spot beside each, a whole word off in Persian or Arabic. Selected text is shaded over
   the words too, where the shading ran past them.
 
-## 2.9 (2026-11-08)
+### 2.9 (2026-11-08)
 
 - A photo opened from a folder you added in Gander swipes to the folder's other photos, in the
   order you sorted the folder in Gander, by name, date or size, and a readout says which photo of
@@ -227,7 +280,7 @@
   the left goes back to the end of the chapter before. A tap on a link, or in the middle third of
   the page, does what it did.
 
-## 2.8 (2026-10-31)
+### 2.8 (2026-10-31)
 
 - The home screen now says how to open a file from your file manager, with Open with > Gander,
   which only About said before: under the first screen's two buttons, and at the end of the list
@@ -278,7 +331,7 @@
 - With your phone set to light, the menu over a PDF or Word document can be read again once night
   mode is off, where on Android 14 and newer it kept night mode's dark background under dark text.
 
-## 2.7 (2026-10-25)
+### 2.7 (2026-10-25)
 
 - A Word file saved by WPS Office, LibreOffice or Google Docs now opens as pages, with the page
   readout and Go to page, where Gander showed it as one long sheet (#55, thanks @BenjaminSk-04,
@@ -306,7 +359,7 @@
   every page, as Word does. Gander drew the file's unused even-page header and footer on every
   second page. Word files are now drawn by docx-preview 0.4.1, up from 0.4.0.
 
-## 2.6 (2026-10-22)
+### 2.6 (2026-10-22)
 
 - A PDF now opens on a phone whose WebView is too old for PDFs and can't be updated, such as a
   Huawei phone without Google services, where Gander only said that PDFs would not work (#9,
@@ -337,7 +390,7 @@
   and its code reads left to right, even in a part the author set right to left (#60, thanks
   @yshalsager). Gander set every Markdown file from the left.
 
-## 2.5 (2026-10-14)
+### 2.5 (2026-10-14)
 
 - An EPUB book opens (#50, asked for by @0xlne). Gander reads it a chapter at a time, with
   the book's own contents list, Previous and Next under each chapter, the links between
@@ -371,7 +424,7 @@
   Android 10 and later it was missing for these five, though it opened each from its own Open
   button.
 
-## 2.4 (2026-10-12)
+### 2.4 (2026-10-12)
 
 - An animated WebP or PNG plays, as a GIF does (#49, reported in a Play review). Gander showed
   only its first frame.
@@ -391,7 +444,7 @@
   you search, and with TalkBack on. This is in PDFs, Word and other text documents, spreadsheets,
   presentations, Markdown and text files.
 
-## 2.3 (2026-10-09)
+### 2.3 (2026-10-09)
 
 - A Word file shows its pages where Word ended them, rather than as one long page (thanks
   @BenjaminSk-04, who reported this in #47). Word records where each page began when it saves a
@@ -424,7 +477,7 @@
   same box. Bullets in Wingdings 2 and 3 and titles placed by the slide layout used to stop the
   file too, and text left at PowerPoint's default size drew too small or not at all.
 
-## 2.2 (2026-10-05)
+### 2.2 (2026-10-05)
 
 - Print a PDF or a Word file from the viewer's menu, through Android's own print screen (thanks
   @naz30ee-lab, who asked in #45). A PDF prints exactly as it is, and a Word, .odt or .rtf file
@@ -436,7 +489,7 @@
   asked in #46). It used to open inside the other app's card. Back still closes the file and
   returns to that app. A file opened from Gander's own screens stays in Gander's card, as before.
 
-## 2.1 (2026-10-04)
+### 2.1 (2026-10-04)
 
 - The home screen's menu now starts with Switch to Google Play on any copy Google Play did not
   install, such as one from GitHub. It opens Gander's Play listing, where Update moves a copy
@@ -508,7 +561,7 @@
   thousands of rows took seconds to appear, and longer on a slower phone. Search still finds a
   match in rows not drawn yet, and takes you to it.
 
-## 2.0 (2026-09-26)
+### 2.0 (2026-09-26)
 
 - The sheets of paper in Gander's icon have a thin grey edge, so the three stand apart from each
   other and from the cream behind them. They used to run together into one white shape.
@@ -671,7 +724,7 @@
   encoding table drops whole paragraphs from a page that otherwise looks complete, and
   nothing anywhere reports an error. There is a test for that now.
 
-## 1.17 (2026-09-13)
+### 1.17 (2026-09-13)
 
 - A PDF whose images are JPEG 2000 shows them. Since pdf.js 4 the JPEG 2000 and JBIG2
   decoders have lived in WebAssembly rather than in the bundle, fetched at the moment a
@@ -702,7 +755,7 @@
   1.14), and @celsoazevedo reported the blurry large pages that 1.15 fixed (#20). Thank you
   both.
 
-## 1.16 (2026-09-08)
+### 1.16 (2026-09-08)
 
 - Dragging a text selection to the bottom of a PDF now scrolls the document, so a selection
   can run past the fold without letting go and starting again. Holding a handle against an
@@ -754,7 +807,7 @@
   its text to about 40% of the size they were written at. The PDF viewer already corrected
   for this; the rest now do the same.
 
-## 1.15 (2026-09-06)
+### 1.15 (2026-09-06)
 
 - A document that fits on the screen sits in the middle of it. A PDF or Word page is about
   two thirds of a phone screen tall and a slide is under a third, so a one-page document or
@@ -789,7 +842,7 @@
   it, now that they no longer need to hold spare detail for pinching, so each one keeps
   about a third of the picture it used to.
 
-## 1.14 (2026-08-30)
+### 1.14 (2026-08-30)
 
 - The website asks for something now. A link to it rendered as a bare URL wherever it was
   shared, because the page carried no preview card at all; it has one now, and so does the
@@ -920,7 +973,7 @@
   4.7 MB against 1.13's 3.7 MB. That is the price of not having to guess in advance which
   scripts a reader is going to open.
 
-## 1.13 (2026-08-25)
+### 1.13 (2026-08-25)
 
 - Gander is a good deal smaller to download. Its own code is under 1,700 lines, but the
   Android UI libraries underneath it were being packaged whole whether or not anything
@@ -933,7 +986,7 @@
   public, but file names and line numbers are kept deliberately, so a crash pasted into
   an issue still points at a real line.
 
-## 1.12 (2026-08-23)
+### 1.12 (2026-08-23)
 
 - Large PDFs no longer bring the phone to its knees. Gander lays out an empty box for
   every page in a document before it draws any of them, so the scrollbar is the right
@@ -957,7 +1010,7 @@
   (thanks @logannc, who found this and worked out that scrolling made it worse, and
   @mjschwart, who reproduced it on quite different hardware with a much heavier file)
 
-## 1.11 (2026-08-21)
+### 1.11 (2026-08-21)
 
 - A PDF that wants a password now asks you for it, rather than showing you the error
   its renderer raised. Type it and the document opens; get it wrong and it says so and
@@ -996,7 +1049,7 @@
   Android closed the document to free up memory, and offers to load it again
   (thanks @rosyzc7 for the report that led here)
 
-## 1.10 (2026-08-13)
+### 1.10 (2026-08-13)
 
 - There is an About screen now, in the menu on the home screen. Rather than repeat
   a promise typed into it months earlier, it asks Android what permissions this
@@ -1021,7 +1074,7 @@
   it. It says PDFs will not work on this phone and leads with the fact that every
   other format still opens, which is the part you can act on
 
-## 1.9 (2026-08-06)
+### 1.9 (2026-08-06)
 
 - Files Gander cannot render now offer a **View as text** button instead of a
   dead end, so a file with no extension can be read without renaming it to
@@ -1055,13 +1108,13 @@
   "Rendering document…" with nothing to explain it. Updating Android System
   WebView fixes it, and no other format is affected
 
-## 1.8 (2026-08-04)
+### 1.8 (2026-08-04)
 
 - Short documents no longer show a grey band below the content. The viewer
   background now fills the screen in the Markdown, text, spreadsheet and
   slide views (thanks @lalalasupa0)
 
-## 1.7 (2026-08-02)
+### 1.7 (2026-08-02)
 
 - PDF zoom now reaches 10x instead of the previous 3x, enough to read a small
   QR code on a full page (thanks @neuos)
@@ -1073,35 +1126,35 @@
   search match count is announced as "Match 2 of 7" rather than "two sevenths"
   (thanks @freedomben for asking)
 
-## 1.6 (2026-07-23)
+### 1.6 (2026-07-23)
 
 - Share the open file to any app straight from the viewer toolbar
 - "Show in file manager" opens the file's folder in the system Files app
   (appears when the folder can be worked out from where the file came from)
 
-## 1.5 (2026-07-21)
+### 1.5 (2026-07-21)
 
 - Find in document: search inside Word, Excel, PowerPoint, Markdown, text
   and code files with match count and next/previous navigation
   (PDF search is not included yet; the PDF renderer does not expose text)
 
-## 1.4 (2026-07-19)
+### 1.4 (2026-07-19)
 
 - Gander now appears in the Share sheet: share a document, photo, video or
   audio file from any app (WhatsApp, Gmail, a browser) straight into Gander
 - Shared plain text opens in the text viewer
 
-## 1.3.1 (2026-07-19)
+### 1.3.1 (2026-07-19)
 
 - New app icon: fanned file cards on paper, matching the project artwork
   (the old eye mark read as surveillance, the opposite of what Gander is)
 
-## 1.3 (2026-07-19)
+### 1.3 (2026-07-19)
 
 - Thumbnail previews in Recent files and folder browsing: images (EXIF
   corrected), video frames, and PDF first pages, cached in memory and on disk
 
-## 1.2 (2026-07-19)
+### 1.2 (2026-07-19)
 
 - Useful home screen: Recent files (tap to reopen, long-press to remove) and
   Folders granted once via the system picker, browsable in-app with type
@@ -1109,14 +1162,14 @@
 - Note: Android refuses folder grants for the Downloads root; grant Documents,
   DCIM or a Downloads subfolder instead
 
-## 1.1 (2026-07-19)
+### 1.1 (2026-07-19)
 
 - Fixed toolbar sitting under display cutouts (edge-to-edge insets)
 - Fixed sideways photos: EXIF orientation is now applied
 - Markdown files render as formatted HTML (offline, sanitized)
 - Video and audio playback via Media3 ExoPlayer, plus video/audio Open-with
 
-## 1.0 (2026-07-19)
+### 1.0 (2026-07-19)
 
 - First release as Gander (formerly ViewAll)
 - PDF, Word (.docx), Excel (.xlsx .xls .csv .ods), PowerPoint (.pptx), photos,
