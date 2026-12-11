@@ -12,19 +12,19 @@ estrictamente un visor: no edita, no sube nada y no pide ninguna cuenta.
 [![Sin permisos](https://img.shields.io/badge/Permisos-ninguno-1D3E63.svg)](#cero-permisos-y-100--offline)
 
 <p align="center">
-  <a href="https://github.com/bsolutionrd/TodoVisor/releases">
-    <img src="https://img.shields.io/badge/%E2%AC%87%20Descargar%20TodoVisor-APK%20para%20Android-1D3E63?style=for-the-badge&logo=android&logoColor=white" alt="Descargar TodoVisor para Android">
+  <a href="https://github.com/bsolutionrd/TodoVisor/releases/download/v2.14/TodoVisor-2.14.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Descargar%20TodoVisor%202.14-5%2C51%20MB-1D3E63?style=for-the-badge&logo=android&logoColor=white" alt="Descargar TodoVisor 2.14">
   </a>
 </p>
 
-<p align="center"><em>La primera versión pública está en preparación. Cuando se publique, el APK estará en <a href="https://github.com/bsolutionrd/TodoVisor/releases">Releases</a> y ese botón te llevará directo a la descarga.</em></p>
+<p align="center"><em>Versión pública actual: <strong>2.14</strong> (5,51 MB). El botón de arriba descarga el APK firmado desde <a href="https://github.com/bsolutionrd/TodoVisor/releases/tag/v2.14">Releases</a>.</em></p>
 
 - **ID de aplicación:** `com.todovisor`
 - **Requisitos:** Android 8.0 (API 26) o superior
 
 ## Descargar e instalar
 
-1. Entra a [**Releases**](https://github.com/bsolutionrd/TodoVisor/releases) y descarga el archivo `TodoVisor-*.apk` de la versión más reciente.
+1. Descarga [`TodoVisor-2.14.apk`](https://github.com/bsolutionrd/TodoVisor/releases/download/v2.14/TodoVisor-2.14.apk) (5,51 MB) o entra a [**Releases**](https://github.com/bsolutionrd/TodoVisor/releases) para ver otras versiones.
 2. Ábrelo en tu teléfono y permite la instalación desde esa fuente si Android lo pide.
 3. Si Play Protect avisa de un desarrollador desconocido, es lo normal en una app de código abierto instalada fuera de la tienda: toca **Instalar de todos modos**.
 
