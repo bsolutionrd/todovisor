@@ -5,11 +5,10 @@ de Arjun Maniyani, bajo licencia MIT. Arriba van los cambios de TodoVisor. Debaj
 como tal y sin retocar, queda el historial del proyecto original, porque el motor de
 visualización y casi todo lo que la app sabe abrir vienen de ahí.
 
-## TodoVisor, sin publicar todavía
+## 2.14 (2026-12-11)
 
-La primera versión pública está en preparación. Cuando salga, el APK estará en
-[Releases](https://github.com/bsolutionrd/TodoVisor/releases) y esta sección pasará a
-llevar su número de versión y su fecha.
+Primera versión pública de TodoVisor. El APK firmado está en
+[Releases](https://github.com/bsolutionrd/TodoVisor/releases/tag/v2.14).
 
 - **Nace TodoVisor**: un solo visor para todos tus archivos en Android, sin permisos, sin
   internet, sin rastreo y sin anuncios. Nombre nuevo, `applicationId` definitivo

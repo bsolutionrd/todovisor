@@ -114,9 +114,10 @@ Se necesita el JDK 21 y el Android SDK.
 ./gradlew assembleRelease # APK de release: com.todovisor
 ```
 
-La firma de release solo se activa si existe `keystore/gander.jks`, que nunca se sube al
-repositorio. Sin esa llave, Gradle genera `app-release-unsigned.apk`, que puedes firmar en
-local con `apksigner`.
+La firma de release solo se activa si existe `keystore/todovisor.jks` y las propiedades
+`TODOVISOR_STORE_PASSWORD` y `TODOVISOR_KEY_PASSWORD` en `~/.gradle/gradle.properties`.
+Esa llave nunca se sube al repositorio. Sin ella, Gradle genera
+`app-release-unsigned.apk`, que puedes firmar en local con `apksigner`.
 
 ## Créditos
 

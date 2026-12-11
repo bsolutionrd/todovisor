@@ -1,0 +1,1 @@
+First public TodoVisor release: one offline viewer for documents, sheets, slides, EPUB, photos, video, audio, ZIP, STL, DXF, Markdown, HTML and code. Zero permissions, no ads, no accounts. New Hoja + Lente identity, pinable recents, in-app theme, folder search and filters, fullscreen reading. Based on Gander by Arjun Maniyani (MIT).

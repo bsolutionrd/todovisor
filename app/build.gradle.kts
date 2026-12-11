@@ -14,8 +14,8 @@ android {
         applicationId = "com.todovisor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 47
-        versionName = "2.13"
+        versionCode = 48
+        versionName = "2.14"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A device test that hangs blocks the whole nightly run behind it, and
@@ -27,20 +27,26 @@ android {
     // The release keystore is intentionally not in the repo. Contributors without
     // it get an unsigned release build; debug builds always work.
     //
-    // The password is read from GANDER_STORE_PASSWORD / GANDER_KEY_PASSWORD, which
-    // belong in ~/.gradle/gradle.properties rather than here, because this file is
-    // public and a password committed to it is a password published. The fallback
-    // is the throwaway one the README tells contributors to generate their own key
-    // with, so cloning and building keeps working with no configuration at all.
-    val releaseKeystore = rootProject.file("keystore/gander.jks")
+    // Passwords come from TODOVISOR_STORE_PASSWORD / TODOVISOR_KEY_PASSWORD in
+    // ~/.gradle/gradle.properties. They are never written here: this file is
+    // public, and a password committed to it is a password published. There is
+    // no fallback password in the code. Without the keystore (or without those
+    // properties), release stays unsigned so cloning and building still works.
+    val releaseKeystore = rootProject.file("keystore/todovisor.jks")
     if (releaseKeystore.exists()) {
-        val storePass = (findProperty("GANDER_STORE_PASSWORD") as String?) ?: "gander-local"
-        val keyPass = (findProperty("GANDER_KEY_PASSWORD") as String?) ?: storePass
+        val storePass = findProperty("TODOVISOR_STORE_PASSWORD") as String?
+        val keyPass = findProperty("TODOVISOR_KEY_PASSWORD") as String?
+        if (storePass.isNullOrBlank() || keyPass.isNullOrBlank()) {
+            throw GradleException(
+                "keystore/todovisor.jks exists, but TODOVISOR_STORE_PASSWORD / " +
+                    "TODOVISOR_KEY_PASSWORD are missing from ~/.gradle/gradle.properties."
+            )
+        }
         signingConfigs {
             create("release") {
                 storeFile = releaseKeystore
                 storePassword = storePass
-                keyAlias = "gander"
+                keyAlias = "todovisor"
                 keyPassword = keyPass
             }
         }

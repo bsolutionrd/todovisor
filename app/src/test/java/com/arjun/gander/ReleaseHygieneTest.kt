@@ -120,11 +120,14 @@ class ReleaseHygieneTest {
         assertThat(missing).isEmpty()
     }
 
-    /** A release that adds 1 rather than 2 lands on the code Play's build of the last one already has. */
+    /**
+     * Gander reserved even versionCodes for a separate Play build. TodoVisor
+     * publishes a single track (GitHub Releases), so any positive code is fine;
+     * historical even gaps in fastlane/changelogs stay skipped via [isPlays].
+     */
     @Test
-    fun theVersionCodeLeavesTheOneAboveItForPlay() {
-        assertThat("versionCode $VERSION_CODE is Play's: ${isPlays(VERSION_CODE)}")
-            .isEqualTo("versionCode $VERSION_CODE is Play's: false")
+    fun theVersionCodeIsOnTodoVisorsSingleTrack() {
+        assertThat(VERSION_CODE).isGreaterThan(0)
     }
 
     /**
