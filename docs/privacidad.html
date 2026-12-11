@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · TodoVisor</title>
+<meta name="description" content="TodoVisor no recoge ni comparte datos: cero permisos, sin internet, sin cuentas, sin anuncios y sin rastreo. Todo se abre en tu teléfono.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1D3E63">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--border:#D5DCE6;--text:#131820;--muted:#4A5568;--primary:#1D3E63}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1318;--surface:#181E26;--border:#2C3645;--text:#E9EEF5;--muted:#A0AEC0;--primary:#8EB6E3}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:32px 24px 64px}
+a{color:var(--primary);font-weight:700}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:1.1rem;min-height:48px}
+.mark{width:36px;height:36px;border-radius:9px;background:#1D3E63;color:#fff;display:grid;place-items:center;font-size:1rem}
+h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:28px 0 8px}
+h2{font-size:1.2rem;margin:34px 0 8px}
+p,li{color:var(--muted)}
+strong{color:var(--text)}
+.fecha{color:var(--muted);font-size:.95rem}
+.resumen{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px;margin:24px 0}
+.resumen p{margin:0;color:var(--text);font-size:1.05rem}
+footer{border-top:1px solid var(--border);margin-top:48px;padding-top:20px;color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="brand" href="index.html"><span class="mark">T</span> TodoVisor</a>
+
+<h1>Política de privacidad</h1>
+<p class="fecha">Última actualización: 11 de diciembre de 2026 · TodoVisor (<span>com.todovisor</span>), para Android</p>
+
+<div class="resumen"><p><strong>TodoVisor no recoge, no comparte y no vende ningún dato.</strong> No tiene permiso de internet, así que no puede enviar tus archivos a ninguna parte, aunque quisiera.</p></div>
+
+<h2>Qué datos recoge la app</h2>
+<p>Ninguno. TodoVisor no pide <strong>ningún permiso de Android</strong>: ni internet, ni almacenamiento, ni contactos, ni ubicación, ni cámara, ni micrófono, ni notificaciones. No hay cuentas, ni registro, ni analíticas, ni telemetría, ni anuncios, ni SDK de terceros que rastreen. La compilación de la app falla si alguna dependencia intenta agregar un permiso, y la pantalla <strong>Acerca de</strong> le pregunta a Android qué permisos tiene la app y te muestra la respuesta en tu propio teléfono.</p>
+
+<h2>Cómo llegan tus archivos a la app</h2>
+<p>Solo los que tú eliges. TodoVisor usa el selector nativo de Android (Storage Access Framework) y las acciones «Abrir con» y «Compartir»: Android le entrega exactamente el archivo o la carpeta que seleccionaste, y nada más. La app nunca tiene acceso al resto de tu teléfono. Todos los documentos se abren y se procesan <strong>en el dispositivo</strong>, con los visores incluidos dentro de la app, sin conexión de red.</p>
+
+<h2>Qué se guarda en tu teléfono</h2>
+<p>Para funcionar, TodoVisor guarda solo en tu teléfono, en su espacio privado:</p>
+<ul>
+<li>La lista de archivos recientes y de carpetas que agregaste, como referencias que Android le concedió.</li>
+<li>Dónde ibas leyendo en cada documento, para retomarlo en la misma página o línea.</li>
+<li>Tus ajustes, como el tema claro u oscuro, el orden y los filtros.</li>
+<li>Miniaturas en caché, que Android puede borrar cuando necesita espacio.</li>
+</ul>
+<p>Nada de eso sale del teléfono. La copia de seguridad automática de Android está desactivada en la app, así que esos datos tampoco se copian a tu nube. Puedes quitar archivos de recientes, limpiar la lista o borrar los datos de la app desde los ajustes de Android en cualquier momento. Al desinstalar TodoVisor, todo eso se borra con la app.</p>
+
+<h2>Cuándo sale un archivo de la app</h2>
+<p>Solo cuando tú lo pides, con las pantallas propias de Android: al <strong>compartir</strong> un archivo con otra app, al <strong>imprimirlo</strong>, al <strong>guardar una copia</strong> donde tú elijas o al abrirlo en otra aplicación. En esos casos manda la política de privacidad de la app o el servicio que tú seleccionaste.</p>
+
+<h2>Enlaces dentro de tus documentos</h2>
+<p>Un documento puede contener enlaces. TodoVisor no los abre por su cuenta ni carga nada de la red: si tocas un enlace, te pregunta antes y lo abre tu navegador, fuera de la app.</p>
+
+<h2>Menores de edad</h2>
+<p>TodoVisor es un visor de archivos de uso general. No recoge datos de nadie, tampoco de menores, y no muestra anuncios ni contenido propio: solo muestra los archivos que la persona abre.</p>
+
+<h2>Código abierto</h2>
+<p>TodoVisor es de código abierto, con licencia MIT, y es una adaptación en español de <a href="https://github.com/mokshablr/gander">Gander</a>, de Arjun Maniyani. Puedes revisar todo lo anterior en el código, en <a href="https://github.com/bsolutionrd/TodoVisor">github.com/bsolutionrd/TodoVisor</a>.</p>
+
+<h2>Esta página web</h2>
+<p>Esta página y la página principal de TodoVisor no usan cookies de rastreo ni analíticas. La única preferencia que la página principal puede guardar en tu navegador es si elegiste el tema claro o el oscuro. El sitio se publica con GitHub Pages, que como cualquier servidor puede registrar datos técnicos básicos de las visitas según su propia política.</p>
+
+<h2>Cambios en esta política</h2>
+<p>Si alguna vez la app cambiara en algo que afecte tu privacidad, esta página se actualizará antes de publicar esa versión, con su fecha nueva arriba. La promesa de fondo no está en venta: cero permisos, sin internet y sin rastreo.</p>
+
+<h2>Contacto</h2>
+<p>Para preguntas sobre privacidad o sobre la app, abre un tema en <a href="https://github.com/bsolutionrd/TodoVisor/issues">github.com/bsolutionrd/TodoVisor/issues</a>. Los problemas de seguridad se reportan en privado, como explica el archivo de seguridad del repositorio.</p>
+
+<footer>TodoVisor (com.todovisor) · Licencia MIT · Basado en Gander (Copyright © 2026 Arjun Maniyani) · <a href="index.html">Volver al inicio</a></footer>
+</div>
+</body>
+</html>
