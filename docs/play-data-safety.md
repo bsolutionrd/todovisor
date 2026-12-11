@@ -61,7 +61,7 @@ política habla de otra app y de otro responsable, y Google la revisaría contra
 estas respuestas.
 
 Cuando se publique, conviene seguir el criterio del original: que la fuente de
-verdad sea un archivo de este repositorio (por ejemplo `docs/privacy.html`,
+verdad sea un archivo de este repositorio (por ejemplo `docs/privacidad.html`,
 que en TodoVisor está **pendiente de crear**), que exista exactamente una
 copia en vivo, y que no se habilite una segunda por otro canal. Dos copias
 acabarían divergiendo, y Google revisa la política contra las respuestas de

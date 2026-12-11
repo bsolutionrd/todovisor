@@ -44,23 +44,9 @@ Thumbs.db
 .pytest_cache/
 .venv/
 tests/viewer/out/
-# Intermediates from scripts/screenshots/record_demo.py (mp4 + extracted frames)
-docs/screenshots/demo-build/
 
-# Working files from the v1.14 store-art and promo-video shoots: device captures,
-# rendered canvases and video segments, about 240 MB. The generators are committed
-# under scripts/screenshots/store-art and promo-video, and the assets that ship are
-# under fastlane/metadata/android/en-US/images.
-docs/screenshots/v1.14/
-docs/screenshots/v1.14-tab/
 
 # Generator working directory; the samples that ship are committed in
 # scripts/screenshots/samples/
 scripts/screenshots/out/
 
-# The press kit ZIP is a convenience bundle of assets that are already committed
-# individually beside it, so versioning it would put a second copy of the same
-# 3.5 MB of pictures into history on every rebuild, and a ZIP does not delta-
-# compress between versions. Rebuild it with scripts/make-press-kit.sh before
-# uploading docs/press/ to cPanel.
-docs/press/assets/gander-press-kit.zip
