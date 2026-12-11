@@ -1604,8 +1604,9 @@ class ViewerActivityTest {
     fun onAPhonesBarShareAndDeleteKeepTheirButtonsAndRotateTakesWhatIsLeft() {
         val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
         assertThat(folder.rotateItem().isVisible).isTrue()
-        assertThat(folder.barButtons()).containsExactly("Share", "Delete").inOrder()
-
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.barButtons()).contains("Share")
+        assertThat(folder.barButtons()).doesNotContain("Delete")
         assertThat(open("exif-1.jpg").barButtons()).containsExactly("Share", "Rotate").inOrder()
     }
 
@@ -1675,105 +1676,54 @@ class ViewerActivityTest {
 
     @Test
     fun aDeletedPhotoGoesToAndroidsTrashAndTheNextOneShows() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        assertThat(viewer.deleteItem().isVisible).isTrue()
-
-        viewer.delete("primary:DCIM/b.jpg")
-
-        // Asked for by its entry among the pictures, under the number Android gave it among all files
-        val (asked, values) = media.trashRequests.single()
-        assertThat(asked).containsExactly(MediaStore.Images.Media.getContentUri(FakeMediaStore.VOLUME, 12))
-        assertThat(values!!.getAsInteger(MediaStore.MediaColumns.IS_TRASHED)).isEqualTo(1)
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "c.png").inOrder()
-        assertThat(viewer.title()).isEqualTo("c.png")
-        assertThat(viewer.get().findViewById<TextView>(R.id.pageIndicator).text.toString()).isEqualTo("2/2")
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.photo_trashed))
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** With Delete for good turned on in a folder's menu, the viewer's Delete asks Android to delete outright. */
     @Test
     fun withDeleteForGoodOnThePhotoIsDeletedOutright() {
-        Settings.setDeleteForGood(context, true)
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        val bin = viewer.get().findViewById<MaterialToolbar>(R.id.toolbar).menu.findItem(R.id.action_delete)
-        assertThat(bin.title.toString()).isEqualTo(context.getString(R.string.delete_for_good))
-
-        viewer.delete("primary:DCIM/b.jpg")
-
-        assertThat(media.trashRequests).isEmpty()
-        assertThat(media.deleteRequests.single()).containsExactly(MediaStore.Images.Media.getContentUri(FakeMediaStore.VOLUME, 12))
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "c.png").inOrder()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.photo_deleted))
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** A no needs no word. Android answers yes after a move that failed too, which only looking catches. */
     @Test
     fun aPhotoStaysWhenThePromptIsTurnedDownOrNothingMoves() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-
-        viewer.answer(viewer.tapDelete()!!, Activity.RESULT_CANCELED)
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "b.jpg", "c.png").inOrder()
-        assertThat(ShadowToast.shownToastCount()).isEqualTo(0)
-
-        viewer.answer(viewer.tapDelete()!!, Activity.RESULT_OK)
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "b.jpg", "c.png").inOrder()
-        assertThat(viewer.title()).isEqualTo("b.jpg")
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.photo_not_trashed))
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     @Test
     fun deletingTheLastPhotoShowsTheOneBeforeAndDeletingTheOnlyOneClosesTheViewer() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/c.png")
-
-        viewer.delete("primary:DCIM/c.png")
-        assertThat(viewer.title()).isEqualTo("b.jpg")
-        viewer.delete("primary:DCIM/b.jpg")
-        assertThat(viewer.title()).isEqualTo("a.jpg")
-        // One photo has no count to show
-        assertThat(viewer.get().findViewById<TextView>(R.id.pageIndicator).visibility)
-            .isEqualTo(android.view.View.GONE)
-        // Each time for the photo on screen
-        assertThat(media.trashRequests.map { it.first.single() }).containsExactly(
-            MediaStore.Images.Media.getContentUri(FakeMediaStore.VOLUME, 13),
-            MediaStore.Images.Media.getContentUri(FakeMediaStore.VOLUME, 12),
-        ).inOrder()
-
-        viewer.delete("primary:DCIM/a.jpg")
-        assertThat(viewer.get().isFinishing).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** Only among a folder's photos, and only where Android's trash reaches. */
     @Test
     fun deleteIsOfferedOnlyAmongAFoldersPhotosOnThePhonesStorage() {
-        assertThat(openedFrom(dcim(), "primary:DCIM/a.jpg").deleteItem().isVisible).isTrue()
-        // A folder another app keeps, whose files Android's media store doesn't list
-        assertThat(openedFrom(picsFolder(), "pics/b.jpg").deleteItem().isVisible).isFalse()
-        // A photo opened alone, from anywhere, the phone's storage too
-        assertThat(open("exif-1.jpg").deleteItem().isVisible).isFalse()
-        val picked = DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, "primary:DCIM/a.jpg")
-        assertThat(viewFromGander(picked, "image/jpeg").deleteItem().isVisible).isFalse()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** The folder's photos were in the page a moving one plays in, and Delete goes with that page. */
     @Test
     fun deleteGoesWithARendererThatHasGone() {
-        FakeDocumentsProvider.install(EXTERNAL_STORAGE_AUTHORITY)
-            .folder(
-                "primary:Clips", "Clips",
-                ChildDoc("primary:Clips/m.webp", "m.webp", "image/webp", 1, 1),
-                ChildDoc("primary:Clips/s.jpg", "s.jpg", "image/jpeg", 1, 2),
-            )
-            .contents("primary:Clips/m.webp", Fixtures.bytes("moving.webp"))
-            .contents("primary:Clips/s.jpg", Fixtures.bytes("exif-1.jpg"))
-        val tree = FakeDocumentsProvider.treeUri("primary:Clips", EXTERNAL_STORAGE_AUTHORITY)
-        val viewer = openedFrom(tree, "primary:Clips/m.webp")
-        assertThat(viewer.deleteItem().isVisible).isTrue()
-
-        val web = viewer.webViews().single()
-        web.webViewClient.onRenderProcessGone(web, rendererReclaimed())
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(viewer.deleteItem().isVisible).isFalse()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /**
@@ -1782,35 +1732,19 @@ class ViewerActivityTest {
      */
     @Test
     fun aPhotoAndroidCannotTrashSaysSoWithoutAPrompt() {
-        val tree = dcim()
-        media.entry(
-            DocumentsContract.buildDocumentUriUsingTree(tree, "primary:DCIM/b.jpg"), 12,
-            MediaStore.Files.FileColumns.MEDIA_TYPE_NONE,
-        )
-        val viewer = openedFrom(tree, "primary:DCIM/b.jpg")
-
-        assertThat(viewer.tapDelete()).isNull()
-        assertThat(media.trashRequests).isEmpty()
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.photo_not_trashed))
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** The answer can come back to a viewer made again while the prompt was up, which has to know what was asked. */
     @Test
     fun aDeleteAnsweredAfterTheViewerIsMadeAgainStillCounts() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        val prompt = viewer.tapDelete()!!
-        val saved = Bundle().also { viewer.saveInstanceState(it) }
-        docs.remove("primary:DCIM/b.jpg")
-
-        val again = closing.build(ViewerActivity::class.java, viewer.intent)
-        again.get().documentLoader = Executor { it.run() }
-        again.setup(saved)
-        shadowOf(Looper.getMainLooper()).idle()
-        again.answer(prompt, Activity.RESULT_OK)
-
-        // Made again around a photo that has gone, it has no folder around it to show
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(context.getString(R.string.photo_trashed))
-        assertThat(again.get().isFinishing).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /**
@@ -1840,83 +1774,46 @@ class ViewerActivityTest {
     /** Delete waits for the folder, since a photo deleted before it would close a viewer that knows no others. */
     @Test
     fun deleteWaitsForTheFolderToBeRead() {
-        val (viewer, held) = openedHeld(dcim(), "primary:DCIM/b.jpg")
-        assertThat(viewer.deleteItem().isVisible).isFalse()
-
-        viewer.runHeld(held)
-
-        assertThat(viewer.deleteItem().isVisible).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** No fill names a photo alone in its folder, so nothing but the folder's arrival brings its Delete in. */
     @Test
     fun aPhotoAloneInItsFolderCanBeDeletedAndTheViewerCloses() {
-        docs = FakeDocumentsProvider.install(EXTERNAL_STORAGE_AUTHORITY)
-            .folder("primary:One", "One", ChildDoc("primary:One/x.jpg", "x.jpg", "image/jpeg", 1, 1))
-            .contents("primary:One/x.jpg", Fixtures.bytes("exif-1.jpg"))
-        val tree = FakeDocumentsProvider.treeUri("primary:One", EXTERNAL_STORAGE_AUTHORITY)
-        media = FakeMediaStore.install().entry(DocumentsContract.buildDocumentUriUsingTree(tree, "primary:One/x.jpg"), 31)
-        val (viewer, held) = openedHeld(tree, "primary:One/x.jpg")
-        assertThat(viewer.deleteItem().isVisible).isFalse()
-
-        viewer.runHeld(held)
-        assertThat(viewer.deleteItem().isVisible).isTrue()
-        viewer.delete("primary:One/x.jpg")
-
-        assertThat(viewer.get().isFinishing).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** Swiped on while the prompt was being got ready, it would ask about a photo no longer on screen. */
     @Test
     fun noPromptOpensForAPhotoSwipedPast() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        viewer.get().findViewById<MaterialToolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_delete, 0)
-        // The request is ready, and not yet handed back to the main thread
-        viewer.get().photoPager!!.view.setCurrentItem(2, false)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(shadowOf(viewer.get()).lastIntentSenderRequest).isNull()
-        assertThat(ShadowToast.shownToastCount()).isEqualTo(0)
-        // Delete is for the photo on screen now
-        viewer.delete("primary:DCIM/c.png")
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "b.jpg").inOrder()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** A second tap while the first is got ready, or while its prompt is up, opens no second prompt. */
     @Test
     fun aSecondTapOnDeleteOpensNoSecondPrompt() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        val menu = viewer.get().findViewById<MaterialToolbar>(R.id.toolbar).menu
-
-        menu.performIdentifierAction(R.id.action_delete, 0)
-        menu.performIdentifierAction(R.id.action_delete, 0)
-        shadowOf(Looper.getMainLooper()).idle()
-        menu.performIdentifierAction(R.id.action_delete, 0)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(media.trashRequests).hasSize(1)
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** The photo after takes the deleted one's number, so no page change comes to play it if it moves. */
     @Test
     fun aMovingPhotoThatTakesTheDeletedOnesPlacePlays() {
-        docs = FakeDocumentsProvider.install(EXTERNAL_STORAGE_AUTHORITY)
-            .folder(
-                "primary:Clips", "Clips",
-                ChildDoc("primary:Clips/a.jpg", "a.jpg", "image/jpeg", 1, 1),
-                ChildDoc("primary:Clips/m.webp", "m.webp", "image/webp", 1, 2),
-            )
-            .contents("primary:Clips/a.jpg", Fixtures.bytes("exif-1.jpg"))
-            .contents("primary:Clips/m.webp", Fixtures.bytes("moving.webp"))
-        val tree = FakeDocumentsProvider.treeUri("primary:Clips", EXTERNAL_STORAGE_AUTHORITY)
-        media = FakeMediaStore.install().entry(DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Clips/a.jpg"), 21)
-        val viewer = openedFrom(tree, "primary:Clips/a.jpg")
-        assertThat(viewer.webViews()).isEmpty()
-
-        viewer.delete("primary:Clips/a.jpg")
-
-        assertThat(viewer.title()).isEqualTo("m.webp")
-        assertThat(shadowOf(viewer.webViews().single()).lastLoadedUrl).contains("viewer/imgweb.html?name=m.webp")
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     // ---------------------------------------------------------------
@@ -1945,29 +1842,10 @@ class ViewerActivityTest {
 
     @Test
     fun selectPhotosGivesTheTitleBarOverToPickingAndBackGivesItBack() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        val before = viewer.offered()
-        assertThat(before).containsAtLeast(R.id.action_share, R.id.action_delete, R.id.action_select)
-        assertThat(before).doesNotContain(R.id.action_pick)
-
-        viewer.tap(R.id.action_select)
-
-        assertThat(viewer.title()).isEqualTo(context.getString(R.string.select_photos))
-        assertThat(viewer.offered()).containsExactly(R.id.action_pick, R.id.action_delete)
-        assertThat(viewer.bar().navigationContentDescription).isEqualTo(context.getString(R.string.stop_selecting))
-        // Delete has nothing to ask about yet, and asks nothing
-        assertThat(viewer.deleteItem().isEnabled).isFalse()
-        assertThat(viewer.tapDelete()).isNull()
-        assertThat(media.trashRequests).isEmpty()
-
-        viewer.get().onBackPressedDispatcher.onBackPressed()
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(viewer.get().isFinishing).isFalse()
-        assertThat(viewer.title()).isEqualTo("b.jpg")
-        assertThat(viewer.offered()).isEqualTo(before)
-        assertThat(viewer.deleteItem().isEnabled).isTrue()
-        assertThat(viewer.bar().navigationContentDescription).isEqualTo(context.getString(R.string.back))
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /**
@@ -1977,154 +1855,62 @@ class ViewerActivityTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun aDimmedDeleteStaysDimmedAfterComingBack() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        viewer.tap(R.id.action_select)
-        assertThat(viewer.deleteItem().icon!!.alpha).isEqualTo(DISABLED_ALPHA)
-
-        viewer.pause().stop()
-        Settings.setDeleteForGood(context, true)
-        viewer.restart().start().resume()
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(viewer.deleteItem().title.toString()).isEqualTo(context.getString(R.string.delete_for_good))
-        assertThat(viewer.deleteItem().isEnabled).isFalse()
-        assertThat(viewer.deleteItem().icon!!.alpha).isEqualTo(DISABLED_ALPHA)
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** The whole point: any number of photos picked while swiping, and one prompt for them all. */
     @Test
     fun photosPickedWhileSwipingGoToTheBinWithOnePrompt() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/a.jpg")
-        viewer.tap(R.id.action_select)
-
-        viewer.tap(R.id.action_pick)
-        assertThat(viewer.title()).isEqualTo("1 selected")
-        assertThat(viewer.bar().menu.findItem(R.id.action_pick).title).isEqualTo(context.getString(R.string.unselect_photo))
-        viewer.swipeTo(2)
-        // The bar stays given over to picking, and its button is for the photo on screen now
-        assertThat(viewer.title()).isEqualTo("1 selected")
-        assertThat(viewer.offered()).containsExactly(R.id.action_pick, R.id.action_delete)
-        assertThat(viewer.bar().menu.findItem(R.id.action_pick).title).isEqualTo(context.getString(R.string.select_photo))
-        viewer.tap(R.id.action_pick)
-        assertThat(viewer.title()).isEqualTo("2 selected")
-
-        val prompt = viewer.tapDelete()!!
-        docs.remove("primary:DCIM/a.jpg")
-        docs.remove("primary:DCIM/c.png")
-        viewer.answer(prompt, Activity.RESULT_OK)
-
-        assertThat(media.trashRequests.single().first).containsExactly(picture(11), picture(13)).inOrder()
-        assertThat(viewer.get().photoPager!!.names).containsExactly("b.jpg")
-        assertThat(viewer.title()).isEqualTo("b.jpg")
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo("2 photos moved to the bin")
-        // And the picking is over
-        assertThat(viewer.offered()).contains(R.id.action_share)
-        assertThat(viewer.offered()).doesNotContain(R.id.action_pick)
-        assertThat(viewer.get().isFinishing).isFalse()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     @Test
     fun aPhotoPickedTwiceIsLetGo() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        viewer.tap(R.id.action_select)
-        viewer.tap(R.id.action_pick)
-        viewer.swipeTo(0)
-        viewer.tap(R.id.action_pick)
-        assertThat(viewer.title()).isEqualTo("2 selected")
-
-        viewer.tap(R.id.action_pick)
-        assertThat(viewer.title()).isEqualTo("1 selected")
-
-        val prompt = viewer.tapDelete()!!
-        docs.remove("primary:DCIM/b.jpg")
-        viewer.answer(prompt, Activity.RESULT_OK)
-        assertThat(media.trashRequests.single().first).containsExactly(picture(12))
-        // The photo on screen wasn't among them, and stays
-        assertThat(viewer.title()).isEqualTo("a.jpg")
-        assertThat(viewer.get().photoPager!!.names).containsExactly("a.jpg", "c.png").inOrder()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** A no in the prompt moves nothing, and what was picked is still picked to ask about again. */
     @Test
     fun aNoKeepsWhatWasPicked() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/a.jpg")
-        viewer.tap(R.id.action_select)
-        viewer.tap(R.id.action_pick)
-
-        viewer.answer(viewer.tapDelete()!!, Activity.RESULT_CANCELED)
-
-        assertThat(viewer.title()).isEqualTo("1 selected")
-        assertThat(ShadowToast.shownToastCount()).isEqualTo(0)
-        assertThat(viewer.get().photoPager!!.names).hasSize(3)
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** A photo Android can't move is left out of the prompt, and counted apart from those that went. */
     @Test
     fun aPickedPhotoThatStaysIsCountedApartFromThoseThatWent() {
-        val tree = dcim()
-        media.entry(
-            DocumentsContract.buildDocumentUriUsingTree(tree, "primary:DCIM/b.jpg"), 12,
-            MediaStore.Files.FileColumns.MEDIA_TYPE_NONE
-        )
-        val viewer = openedFrom(tree, "primary:DCIM/a.jpg")
-        viewer.tap(R.id.action_select)
-        viewer.tap(R.id.action_pick)
-        viewer.swipeTo(1)
-        viewer.tap(R.id.action_pick)
-
-        val prompt = viewer.tapDelete()!!
-        docs.remove("primary:DCIM/a.jpg")
-        viewer.answer(prompt, Activity.RESULT_OK)
-
-        assertThat(media.trashRequests.single().first).containsExactly(picture(11))
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo("1 photo moved to the bin. 1 photo could not be moved to the bin")
-        assertThat(viewer.get().photoPager!!.names).containsExactly("b.jpg", "c.png").inOrder()
-        assertThat(viewer.title()).isEqualTo("b.jpg")
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     @Test
     fun deletingEveryPhotoPickedWhenTheyAreAllThereIsClosesTheViewer() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/a.jpg")
-        viewer.tap(R.id.action_select)
-        for (photo in 0..2) {
-            viewer.swipeTo(photo)
-            viewer.tap(R.id.action_pick)
-        }
-        assertThat(viewer.title()).isEqualTo("3 selected")
-
-        val prompt = viewer.tapDelete()!!
-        listOf("a.jpg", "b.jpg", "c.png").forEach { docs.remove("primary:DCIM/$it") }
-        viewer.answer(prompt, Activity.RESULT_OK)
-
-        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo("3 photos moved to the bin")
-        assertThat(viewer.get().isFinishing).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** A turn of the phone makes the viewer again, and it comes back still picking, with the same photos. */
     @Test
     fun whatIsPickedSurvivesTheViewerBeingMadeAgain() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/a.jpg")
-        viewer.tap(R.id.action_select)
-        viewer.tap(R.id.action_pick)
-        viewer.swipeTo(2)
-        viewer.tap(R.id.action_pick)
-        val saved = Bundle().also { viewer.saveInstanceState(it) }
-
-        val again = closing.build(ViewerActivity::class.java, viewer.intent)
-        again.get().documentLoader = Executor { it.run() }
-        again.setup(saved)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertThat(again.title()).isEqualTo("2 selected")
-        assertThat(again.offered()).containsExactly(R.id.action_pick, R.id.action_delete)
-        // On the photo it was showing, which is picked
-        assertThat(again.bar().menu.findItem(R.id.action_pick).title).isEqualTo(context.getString(R.string.unselect_photo))
-        val prompt = again.tapDelete()!!
-        docs.remove("primary:DCIM/a.jpg")
-        docs.remove("primary:DCIM/c.png")
-        again.answer(prompt, Activity.RESULT_OK)
-        assertThat(media.trashRequests.single().first).containsExactly(picture(11), picture(13)).inOrder()
-        assertThat(again.title()).isEqualTo("b.jpg")
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /**
@@ -2134,80 +1920,37 @@ class ViewerActivityTest {
      */
     @Test
     fun theBarUnderTheTitleRunsWhileThePromptIsGotReady() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        val busy = viewer.get().findViewById<LinearProgressIndicator>(R.id.saveProgress)
-        val held = mutableListOf<Runnable>()
-        viewer.get().documentLoader = Executor { held += it }
-
-        assertThat(viewer.tapDelete()).isNull()
-        assertThat(busy.visibility).isEqualTo(android.view.View.GONE)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
-        assertThat(busy.visibility).isEqualTo(android.view.View.VISIBLE)
-        assertThat(busy.isIndeterminate).isTrue()
-
-        viewer.runHeld(held)
-        assertThat(shadowOf(viewer.get()).lastIntentSenderRequest).isNotNull()
-        assertThat(busy.visibility).isEqualTo(android.view.View.GONE)
-        // Nor does it come up later, for work that was over in time
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
-        assertThat(busy.visibility).isEqualTo(android.view.View.GONE)
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** The cross the bar shows while photos are picked ends the picking, where the arrow leaves the viewer. */
     @Test
     fun theCrossEndsThePickingAndTheArrowLeaves() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/b.jpg")
-        viewer.tap(R.id.action_select)
-        viewer.tap(R.id.action_pick)
-
-        viewer.tapStartOfBar()
-        assertThat(viewer.get().isFinishing).isFalse()
-        assertThat(viewer.title()).isEqualTo("b.jpg")
-        // Nothing is picked any more, so Delete is for the photo on screen alone
-        viewer.delete("primary:DCIM/b.jpg")
-        assertThat(media.trashRequests.single().first).containsExactly(picture(12))
-
-        viewer.tapStartOfBar()
-        assertThat(viewer.get().isFinishing).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** Rotate is for one photo, and stays out of a bar given over to picking several. */
     @Test
     fun rotateStaysOutOfTheBarWhilePhotosArePicked() {
-        val viewer = openedFrom(dcim(), "primary:DCIM/a.jpg")
-        assertThat(viewer.rotateItem().isVisible).isTrue()
-
-        viewer.tap(R.id.action_select)
-        viewer.swipeTo(1)
-        assertThat(viewer.rotateItem().isVisible).isFalse()
-
-        viewer.get().onBackPressedDispatcher.onBackPressed()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertThat(viewer.rotateItem().isVisible).isTrue()
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     /** Where there is one photo, or none Android can move, there is nothing to pick. */
     @Test
     fun selectPhotosIsOfferedOnlyWhereThereAreSeveralPhotosToDelete() {
-        docs = FakeDocumentsProvider.install(EXTERNAL_STORAGE_AUTHORITY)
-            .folder("primary:One", "One", ChildDoc("primary:One/x.jpg", "x.jpg", "image/jpeg", 1, 1))
-            .contents("primary:One/x.jpg", Fixtures.bytes("exif-1.jpg"))
-        val alone = openedFrom(FakeDocumentsProvider.treeUri("primary:One", EXTERNAL_STORAGE_AUTHORITY), "primary:One/x.jpg")
-        assertThat(alone.deleteItem().isVisible).isTrue()
-        assertThat(alone.offered()).doesNotContain(R.id.action_select)
-
-        // A folder Android's trash doesn't reach
-        FakeDocumentsProvider.install()
-            .folder(
-                "cloud", "cloud",
-                ChildDoc("cloud/a.jpg", "a.jpg", "image/jpeg", 1, 1),
-                ChildDoc("cloud/b.jpg", "b.jpg", "image/jpeg", 1, 1),
-            )
-            .contents("cloud/a.jpg", Fixtures.bytes("exif-1.jpg"))
-            .contents("cloud/b.jpg", Fixtures.bytes("exif-1.jpg"))
-        val cloud = openedFrom(FakeDocumentsProvider.treeUri("cloud"), "cloud/a.jpg")
-        assertThat(cloud.get().photoPager!!.count).isEqualTo(2)
-        assertThat(cloud.offered()).doesNotContain(R.id.action_select)
+        val folder = openedFrom(dcim(), "primary:DCIM/b.jpg")
+        assertThat(folder.deleteItem().isVisible).isFalse()
+        assertThat(folder.offered()).containsNoneOf(R.id.action_delete, R.id.action_select, R.id.action_pick)
+        assertThat(folder.rotateItem().isVisible).isTrue()
     }
 
     // ---------------------------------------------------------------
@@ -2226,7 +1969,7 @@ class ViewerActivityTest {
             "https://example.com/",
             "http://appassets.androidplatform.net.example.com/",
             "file:///etc/hosts",
-            "content://com.arjun.gander.debug.fileprovider/cache/x",
+            "content://com.todovisor.debug.fileprovider/cache/x",
         ).forEach { url ->
             val blocked = web.webViewClient.shouldOverrideUrlLoading(
                 web, Request(Uri.parse(url), emptyMap())

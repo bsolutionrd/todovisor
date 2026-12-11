@@ -21,6 +21,7 @@ class GanderApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Settings.applyStoredTheme(this)
         // PdfRenderService's isolated process starts here too. It never shows a WebView and
         // has no data directory to give one, so starting Chromium there would only cost memory.
         if (isIsolatedProcess()) return

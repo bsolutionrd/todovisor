@@ -10,10 +10,10 @@
 <resources>
     <!-- Matches the 48dp badge on a file row, plus a little, because these are the
          subject of the screen here rather than a marker beside a filename. -->
-    <dimen name="welcome_tile_size">56dp</dimen>
-    <dimen name="welcome_tile_text">14sp</dimen>
+    <dimen name="welcome_tile_size">44dp</dimen>
+    <dimen name="welcome_tile_text">10sp</dimen>
     <!-- Margin on every side, so the gap between two tiles is twice this. -->
-    <dimen name="welcome_tile_gap">6dp</dimen>
+    <dimen name="welcome_tile_gap">4dp</dimen>
     <!-- A minimum rather than a width, so a large system font size grows the button
          instead of ellipsising its label. -->
     <dimen name="welcome_action_min_width">240dp</dimen>

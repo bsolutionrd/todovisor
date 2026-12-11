@@ -119,4 +119,18 @@
         android:title="@string/show_in_file_manager"
         android:visible="false"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_file_details"
+        android:title="@string/file_details"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_lock_rotation"
+        android:checkable="true"
+        android:title="@string/lock_rotation"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_open_as_text"
+        android:title="@string/open_as_plain_text"
+        android:visible="false"
+        app:showAsAction="never" />
 </menu>

@@ -237,13 +237,16 @@ class DocumentChromeTest {
         assertThat(viewer.barAway).isTrue()
     }
 
-    /** A link to a heading, say: the finger never moved, so the reader did not scroll. */
+    /** A tap on the page hides the bar. A jump that follows does not bring it back. */
     @Test
-    fun aJumpATapMakesLeavesTheBar() {
+    fun aTapOnTheDocumentHidesTheBar() {
         val viewer = pdf()
         viewer.touch(MotionEvent.ACTION_DOWN)
         viewer.touch(MotionEvent.ACTION_UP)
-        viewer.web.scrollTo(0, 600)
+        settle()
+        assertThat(viewer.barAway).isTrue()
+        viewer.touch(MotionEvent.ACTION_DOWN)
+        viewer.touch(MotionEvent.ACTION_UP)
         settle()
         assertThat(viewer.barUp).isTrue()
     }

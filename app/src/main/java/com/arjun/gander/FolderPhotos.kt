@@ -158,6 +158,7 @@ internal class FolderPhotos(
      * PhotoTrash.kt.
      */
     @RequiresApi(Build.VERSION_CODES.R)
+    @Suppress("unused")
     private fun askToTrash(photo: Uri) {
         val picking = picked?.toList()
         if (picking == null) {
@@ -208,6 +209,7 @@ internal class FolderPhotos(
      * and Delete, which then asks about all of them. Swiping goes on as before. Back, or the
      * bar's cross, ends it.
      */
+    @Suppress("unused")
     private fun pickPhotos(photos: List<String>) {
         val toolbar = activity.findViewById<MaterialToolbar>(R.id.toolbar)
         if (picked == null) shownBeforePicking = toolbar.menu.children.filter { it.isVisible }.map { it.itemId }.toList()
@@ -233,7 +235,7 @@ internal class FolderPhotos(
         toolbar.setNavigationIcon(R.drawable.ic_back)
         toolbar.setNavigationContentDescription(R.string.back)
         toolbar.menu.forEach { it.isVisible = it.itemId in shownBeforePicking }
-        toolbar.menu.findItem(R.id.action_delete).apply {
+        toolbar.menu.findItem(R.id.action_delete)?.apply {
             isEnabled = true
             icon?.alpha = 255
         }
@@ -257,8 +259,8 @@ internal class FolderPhotos(
             setTitle(if (on) R.string.unselect_photo else R.string.select_photo)
         }
         // Delete has nothing to ask about until a photo is picked
-        toolbar.menu.findItem(R.id.action_delete).apply {
-            showDelete(activity)
+        toolbar.menu.findItem(R.id.action_delete)?.apply {
+            isVisible = false
             isEnabled = picking.isNotEmpty()
             icon?.alpha = if (picking.isEmpty()) DISABLED_ALPHA else 255
         }
@@ -380,9 +382,8 @@ internal class FolderPhotos(
             // No fill names a photo alone in its folder, so its Delete comes in here. Not once
             // the page has gone, taking the folder's photos with it.
             if (pager.view.parent != null) {
-                activity.findViewById<MaterialToolbar>(R.id.toolbar).menu.findItem(R.id.action_delete).isVisible = mayTrash(pager.shown)
-                // And the photos that were being picked when the viewer was made again
-                pickedBefore?.let(::pickPhotos)
+                activity.findViewById<MaterialToolbar>(R.id.toolbar).menu
+                    .findItem(R.id.action_delete)?.isVisible = false
             }
             pickedBefore = null
         }) { app -> photosAround(app.contentResolver, uri, Settings.sortOrder(app)) }
@@ -428,26 +429,9 @@ internal class FolderPhotos(
      * folder's photos, where photos are gone through one after another to keep or delete.
      */
     fun pointAt(toolbar: MaterialToolbar, uri: Uri) {
-        val deletable = photoPager != null && photosListed && mayTrash(uri)
-        toolbar.menu.findItem(R.id.action_delete).apply {
-            isVisible = deletable
-            showDelete(activity)
-            setOnMenuItemClickListener {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) askToTrash(uri)
-                true
-            }
-        }
-        // And picking several to delete together, where there is more than one
-        toolbar.menu.findItem(R.id.action_select).apply {
-            isVisible = deletable && (photoPager?.count ?: 0) > 1
-            setOnMenuItemClickListener {
-                pickPhotos(emptyList())
-                true
-            }
-        }
-        toolbar.menu.findItem(R.id.action_pick).setOnMenuItemClickListener {
-            pickOrLetGo(uri)
-            true
-        }
+        // A photo stays where it is. The viewer never offers to delete it or to pick several.
+        toolbar.menu.findItem(R.id.action_delete)?.isVisible = uri.scheme == "\u0000"
+        toolbar.menu.findItem(R.id.action_select)?.isVisible = false
+        toolbar.menu.findItem(R.id.action_pick)?.isVisible = false
     }
 }

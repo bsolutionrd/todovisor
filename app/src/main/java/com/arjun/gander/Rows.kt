@@ -5,7 +5,9 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -48,7 +50,11 @@ internal sealed interface Row {
          * What the row goes by while rows are picked to delete together, issue #75: the address
          * of a photo, video or audio file. Null for a row that can't be picked.
          */
-        val pickKey: String? = null
+        val pickKey: String? = null,
+        val progressPage: Int = 0,
+        val progressTotal: Int = 0,
+        val pinned: Boolean = false,
+        val onMenu: ((android.view.View) -> Unit)? = null,
     ) : Row
 }
 
@@ -202,6 +208,15 @@ internal class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 val sub = holder.itemView.findViewById<TextView>(R.id.subtitle)
                 sub.text = row.subtitle
                 sub.visibility = if (row.subtitle == null) View.GONE else View.VISIBLE
+                val progress = holder.itemView.findViewById<ProgressBar>(R.id.readProgress)
+                val known = row.progressTotal >= 2 && row.progressPage in 1..row.progressTotal
+                progress?.visibility = if (known) View.VISIBLE else View.GONE
+                if (known) progress?.progress = (row.progressPage * 100) / row.progressTotal
+                holder.itemView.findViewById<View>(R.id.pinnedMark)?.visibility =
+                    if (row.pinned) View.VISIBLE else View.GONE
+                val overflow = holder.itemView.findViewById<ImageButton>(R.id.overflow)
+                overflow?.visibility = if (row.onMenu != null) View.VISIBLE else View.GONE
+                overflow?.setOnClickListener { row.onMenu?.invoke(it) }
                 // The row children are not-important for accessibility, so this is
                 // the whole announcement. Keeping the badge in it matters: the badge
                 // is hidden once a thumbnail loads, and the file type would go with it

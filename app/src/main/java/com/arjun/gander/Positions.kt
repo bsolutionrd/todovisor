@@ -62,7 +62,13 @@ object Positions {
      */
     data class Place(val chapter: Int, val past: Int)
 
-    private class Entry(val key: String, val page: Int, val time: Long, val place: Place? = null)
+    private class Entry(
+        val key: String,
+        val page: Int,
+        val time: Long,
+        val total: Int = 0,
+        val place: Place? = null,
+    )
 
     /**
      * What the document at [uri] is remembered by, or null when it cannot be read.
@@ -89,6 +95,13 @@ object Positions {
     /** The page to open the document under [key] at, or 0 for the top. */
     fun page(context: Context, key: String): Int =
         load(context).firstOrNull { it.key == key }?.page ?: 0
+
+    /**
+     * How many pages that document said it had, or 0 when a build that did not store the
+     * total wrote the line. Old lines of three or five fields still read.
+     */
+    fun total(context: Context, key: String): Int =
+        load(context).firstOrNull { it.key == key }?.total ?: 0
 
     /** The place to open the book or other document under [key] at, or null for its start. */
     fun place(context: Context, key: String): Place? =
@@ -121,10 +134,11 @@ object Positions {
         // Nothing stored for this document and nothing to store now: leave the file alone.
         if (!keep && others.size == all.size) return
         val entries =
-            if (keep) others + Entry(key, page, System.currentTimeMillis(), place) else others
+            if (keep) others + Entry(key, page, System.currentTimeMillis(), total, place) else others
         val text = entries.sortedByDescending { it.time }.take(MAX).joinToString("") {
             val where = it.place?.let { at -> " ${at.chapter} ${at.past}" } ?: ""
-            "${it.key} ${it.page} ${it.time}$where\n"
+            val counted = if (it.total > 0) " ${it.total}" else ""
+            "${it.key} ${it.page} ${it.time}$where$counted\n"
         }
         val file = file(context)
         val out = runCatching { file.startWrite() }.getOrNull() ?: return
@@ -143,11 +157,21 @@ object Positions {
             val time = parts.getOrNull(2)?.toLongOrNull()
             val chapter = parts.getOrNull(3)?.toIntOrNull()
             val past = parts.getOrNull(4)?.toIntOrNull()
+            val counted = parts.getOrNull(if (parts.size == 4) 3 else 5)?.toIntOrNull()
             when {
                 page == null || time == null -> null
+                // key page time — a build that did not store the total
                 parts.size == 3 -> Entry(parts[0], page, time)
+                // key page time total
+                parts.size == 4 && counted != null && counted >= 0 ->
+                    Entry(parts[0], page, time, counted)
+                // key page time chapter past — a book from before the total was stored
                 parts.size == 5 && chapter != null && past != null && chapter >= 0 && past >= 0 ->
-                    Entry(parts[0], page, time, Place(chapter, past))
+                    Entry(parts[0], page, time, 0, Place(chapter, past))
+                // key page time chapter past total
+                parts.size == 6 && chapter != null && past != null && chapter >= 0 && past >= 0 &&
+                    counted != null && counted >= 0 ->
+                    Entry(parts[0], page, time, counted, Place(chapter, past))
                 else -> null
             }
         }

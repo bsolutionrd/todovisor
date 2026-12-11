@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gander</string>
+    <string name="app_name">TodoVisor</string>
     <!-- About's opening line. It names the main kinds only, since the File types row below it
          lists every one. -->
     <string name="main_subtitle">Opens documents, spreadsheets, slides, photos, video, audio and more. Everything renders on your phone, nothing is uploaded.</string>
     <!-- The site's own h1, docs/index.html -->
-    <string name="welcome_headline">Take a gander at any file.</string>
+    <string name="welcome_headline">TodoVisor opens whatever you send.</string>
     <!-- The strongest sentence in the product, which used to be a clause in the middle of
          main_subtitle. The second half is checkable: the About dialog reads the permission
          list back out of Android rather than asserting it. -->
-    <string name="welcome_promise">Nothing is uploaded. Gander has no internet permission.</string>
-    <!-- Every kind Gander opens, the ones behind the ETC tile included, since a screen reader
+    <string name="welcome_promise">Nothing is uploaded. TodoVisor has no internet permission.</string>
+    <!-- Every kind TodoVisor opens, the ones behind the ETC tile included, since a screen reader
          hears it in place of the first screen's tiles. FormatRegistryTest fails until a new
          kind is named here. -->
     <string name="what_it_opens">Opens PDFs, Word, OpenDocument and Rich Text documents, Excel spreadsheets, PowerPoint slides, images, video, audio, Markdown, web pages, text files, books, zips, 3D models and CAD drawings.</string>
@@ -19,29 +19,29 @@
     <string name="folders">Folders</string>
     <string name="add_folder">Add a folder</string>
     <string name="no_recents_hint">Files you open appear here for quick access.</string>
-    <string name="no_folders_hint">Grant a folder to browse its files right here. Gander needs no storage permission to do it.</string>
+    <string name="no_folders_hint">Grant a folder to browse its files right here. TodoVisor needs no storage permission to do it.</string>
     <string name="empty_folder">Nothing to show in this folder.</string>
-    <string name="folder_unreadable">Gander can\'t read this folder. It may have been moved or deleted, or be on storage that was taken out.</string>
+    <string name="folder_unreadable">TodoVisor can\'t read this folder. It may have been moved or deleted, or be on storage that was taken out.</string>
     <!-- What the list of a .zip says in place of its contents. The second is a zip handed
          over as a stream rather than a file, which has to be read from the start and so
          cannot be looked inside; a saved copy is a file. -->
-    <string name="archive_unreadable">Gander can\'t read this zip. It may be damaged, or not a zip at all.</string>
-    <string name="archive_not_seekable">Gander can\'t look inside this zip from where it is. Save a copy from the menu and open that instead.</string>
-    <string name="archive_too_large">This zip holds more files than Gander can list.</string>
+    <string name="archive_unreadable">TodoVisor can\'t read this zip. It may be damaged, or not a zip at all.</string>
+    <string name="archive_not_seekable">TodoVisor can\'t look inside this zip from where it is. Save a copy from the menu and open that instead.</string>
+    <string name="archive_too_large">This zip holds more files than TodoVisor can list.</string>
     <!-- Beside a file in a zip that is listed and cannot be opened, and what tapping it says.
          A password-protected file opens with its password, and says why when it cannot: it is
          locked with PKWARE's Strong Encryption, which next to nothing writes. -->
     <string name="entry_locked">Password protected</string>
-    <string name="entry_locked_unsupported">This file is locked in a way Gander can\'t unlock</string>
-    <string name="entry_unsupported">Packed in a format Gander can\'t unpack</string>
-    <string name="entry_unsupported_open">This file is packed in a way Gander can\'t read</string>
+    <string name="entry_locked_unsupported">This file is locked in a way TodoVisor can\'t unlock</string>
+    <string name="entry_unsupported">Packed in a format TodoVisor can\'t unpack</string>
+    <string name="entry_unsupported_open">This file is packed in a way TodoVisor can\'t read</string>
     <!-- Asking for a file's password, in the words the PDF viewer asks for a PDF's -->
     <string name="password_title">This file is password protected</string>
     <string name="password_message">Enter its password to open it.</string>
     <string name="password">Password</string>
     <string name="password_open">Open</string>
     <string name="password_wrong">That password did not work.</string>
-    <!-- Choosing how a zip's names are read, when Gander's guess is wrong. Named by language
+    <!-- Choosing how a zip's names are read, when TodoVisor's guess is wrong. Named by language
          first, since that is what a reader recognises, and by code page after it, which is
          what anyone who knows the term is looking for. -->
     <string name="name_encoding">File name encoding</string>
@@ -66,16 +66,16 @@
     <string name="encoding_cp1258">Vietnamese (1258)</string>
     <string name="removed">Removed</string>
     <string name="undo">Undo</string>
-    <!-- Removing a recent file or a folder gives back Gander's access to it, and Android has
+    <!-- Removing a recent file or a folder gives back TodoVisor's access to it, and Android has
          no way to re-take a released grant, so the reader would have to walk the system picker
          again. Hence a question first and an Undo after, issue #39. The row is swiped away
          over a bin, so each question says the thing itself stays where it is. -->
     <string name="remove_recent_title">Remove from recent files?</string>
-    <string name="remove_recent_message">%1$s stays where it is, but Gander will lose access to it. Opening it again means finding it in the system picker.</string>
-    <!-- A file opened from a folder added in Gander, which the folder keeps open -->
+    <string name="remove_recent_message">%1$s stays where it is, but TodoVisor will lose access to it. Opening it again means finding it in the system picker.</string>
+    <!-- A file opened from a folder added in TodoVisor, which the folder keeps open -->
     <string name="remove_recent_in_folder_message">%1$s stays where it is, and you can still open it from its folder.</string>
     <string name="remove_folder_title">Remove folder?</string>
-    <string name="remove_folder_message">Nothing in %1$s is deleted, but Gander will lose access to it. Granting it back means finding it in the system picker again.</string>
+    <string name="remove_folder_message">Nothing in %1$s is deleted, but TodoVisor will lose access to it. Granting it back means finding it in the system picker again.</string>
     <!-- Also the TalkBack label for removing a row, which the swipe does -->
     <string name="remove">Remove</string>
     <string name="search_in_document">Search in document</string>
@@ -85,7 +85,7 @@
     <!-- What TalkBack says after a folder's name in a list, where the row's badge is a folder -->
     <string name="folder_spoken">folder</string>
     <string name="share_failed">This file can\'t be shared</string>
-    <!-- The chooser's title for the button on the card saying Gander could not show a file. The
+    <!-- The chooser's title for the button on the card saying TodoVisor could not show a file. The
          button's own words are in app.js. -->
     <!-- The viewer's menu, for the file after or before this one in its folder (#87) -->
     <string name="next_file">Next file</string>
@@ -149,14 +149,14 @@
     <string name="text_larger_label" translatable="false">A+</string>
     <string name="text_size_spoken">Text size %1$d%%</string>
     <string name="done">Done</string>
-    <!-- The one kind of notification Gander posts, named in the phone's settings for the app:
+    <!-- The one kind of notification TodoVisor posts, named in the phone's settings for the app:
          play and pause on the lock screen while a track plays on with the screen off -->
     <string name="audio_controls_channel">Audio controls</string>
-    <!-- Non-breaking spaces keep the menu path on one line, so "Gander." never wraps alone -->
-    <string name="open_with_hint">Tip: in your file manager, tap any file and choose Open\u00A0with\u00A0&gt;\u00A0Gander.</string>
+    <!-- Non-breaking spaces keep the menu path on one line, so "TodoVisor." never wraps alone -->
+    <string name="open_with_hint">Tip: in your file manager, tap any file and choose Open\u00A0with\u00A0&gt;\u00A0TodoVisor.</string>
     <string name="back">Back</string>
-    <string name="about_gander">About Gander</string>
-    <!-- The two home menu items above About Gander. That one already names the app, so
+    <string name="about_gander">About TodoVisor</string>
+    <!-- The two home menu items above About TodoVisor. That one already names the app, so
          these stay short and start with a verb. Rate appears where Google Play installed
          the copy, and Switch to Google Play takes its place anywhere else. -->
     <string name="rate_app">Rate</string>
@@ -164,19 +164,19 @@
     <string name="share_app">Share</string>
     <!-- What Share hands over. The link is the site rather than the Play listing, so it
          works for whoever receives it, however they install. -->
-    <string name="share_app_text">Gander, an offline file viewer for Android: %1$s</string>
+    <string name="share_app_text">TodoVisor, an offline file viewer for Android: %1$s</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_permissions_label">Permissions this app requests</string>
     <string name="about_permissions_none">None</string>
-    <!-- Sits under the permission line, which Gander reads back from Android at
+    <!-- Sits under the permission line, which TodoVisor reads back from Android at
          runtime rather than asserting for itself -->
-    <string name="about_permissions_detail">Asked of Android just now, not written here in advance. Gander has no internet permission either, so it cannot send your files anywhere.</string>
+    <string name="about_permissions_detail">Asked of Android just now, not written here in advance. TodoVisor has no internet permission either, so it cannot send your files anywhere.</string>
     <string name="about_file_types">File types</string>
-    <string name="about_file_types_detail">Every format Gander opens, by kind</string>
+    <string name="about_file_types_detail">Every format TodoVisor opens, by kind</string>
     <string name="about_made_by">Made by Arjun Maniyani</string>
     <string name="about_made_by_url" translatable="false">arjun.maniyani.com</string>
     <string name="about_source">Source code</string>
-    <string name="about_source_url" translatable="false">github.com/mokshablr/gander</string>
+    <string name="about_source_url" translatable="false">github.com/bsolutionrd/TodoVisor</string>
     <string name="about_licences">Open source licences</string>
     <string name="about_licences_detail">Full text for every bundled library</string>
     <string name="about_copyright" translatable="false">MIT licence. Copyright © 2026 Arjun Maniyani.</string>
@@ -216,8 +216,8 @@
     <!-- The save screen gave a file that is already there, which a copy never writes over. The
          first sentence is Android's own file picker's for a name already taken. -->
     <string name="save_copy_taken">A file with this name already exists. Save the copy under a new name.</string>
-    <!-- A photo in a folder added in Gander, which Android moves to its bin after its own prompt.
-         Bin is the word Android's British English uses, as Gander's English is British. -->
+    <!-- A photo in a folder added in TodoVisor, which Android moves to its bin after its own prompt.
+         Bin is the word Android's British English uses, as TodoVisor's English is British. -->
     <string name="delete_photo">Delete</string>
     <string name="photo_trashed">Moved to the bin</string>
     <string name="photo_not_trashed">The photo could not be moved to the bin</string>
@@ -286,7 +286,7 @@
     <string name="print_locked">This PDF has a password, so Android can\'t print it</string>
     <string name="print_failed">This file can\'t be printed</string>
     <string name="url_author" translatable="false">https://arjun.maniyani.com/</string>
-    <string name="url_source" translatable="false">https://github.com/mokshablr/gander</string>
+    <string name="url_source" translatable="false">https://github.com/bsolutionrd/TodoVisor</string>
     <string name="url_site" translatable="false">https://arjun.maniyani.com/gander/</string>
     <!-- Only reached when the Play Store app will not open the listing itself -->
     <string name="url_play_listing" translatable="false">https://play.google.com/store/apps/details?id=%1$s</string>
@@ -318,4 +318,49 @@
     <!-- Searching a folder's names, issue #80 -->
     <string name="search_folder">Search this folder</string>
     <string name="search_empty">Nothing here has “%1$s” in its name.</string>
+    <string name="promise_band">No internet · No permissions · No ads</string>
+    <string name="home_headline">Open any file.</string>
+    <string name="about_version_line">Version %1$s (build %2$d) · Android 8.0 or later</string>
+    <string name="filter_all">All</string>
+    <string name="filter_word">Word</string>
+    <string name="filter_excel">Excel</string>
+    <string name="filter_media">Media</string>
+    <string name="filter_other">Other</string>
+    <string name="filter_photos">Photos</string>
+    <string name="sort_line">Order: %1$s</string>
+    <string name="type_line">Type: %1$s</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="clear_recents">Clear recents</string>
+    <string name="clear_recents_title">Clear recent files?</string>
+    <string name="clear_recents_message">The files stay where they are. TodoVisor only forgets the list, and loses access to the ones it opened on its own.</string>
+    <string name="clear_recents_confirm">Clear</string>
+    <string name="remove_from_recents">Remove from recents</string>
+    <string name="pin">Pin to top</string>
+    <string name="unpin">Unpin</string>
+    <string name="pinned">Pinned</string>
+    <string name="recent_menu">File actions</string>
+    <string name="progress_page">p. %1$d/%2$d</string>
+    <string name="progress_slide">slide %1$d/%2$d</string>
+    <string name="file_details">File details</string>
+    <string name="lock_rotation">Lock rotation</string>
+    <string name="detail_name">Name</string>
+    <string name="detail_type">Type</string>
+    <string name="detail_size">Size</string>
+    <string name="detail_modified">Modified</string>
+    <string name="detail_pages">Pages</string>
+    <string name="detail_sheets">Sheets</string>
+    <string name="detail_slides">Slides</string>
+    <string name="detail_exact_size">%1$s (%2$s bytes)</string>
+    <string name="open_as_plain_text">Open as plain text</string>
+    <string name="open_as_plain_text_message">This file’s format isn’t recognized. It can be shown as plain text without leaving TodoVisor.</string>
+    <string name="welcome_word">Word</string>
+    <string name="welcome_excel">Excel</string>
+    <string name="welcome_slides">PowerPoint</string>
+    <string name="welcome_photos">Photos</string>
+    <string name="welcome_video">Video</string>
+    <string name="welcome_audio">Audio</string>
+    <string name="welcome_text">Text</string>
 </resources>

@@ -13,6 +13,32 @@ __pycache__/
 # Signing key stays local, never in the public repo
 keystore/
 dist/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+
+# Built packages
+*.apk
+*.aab
+*.apks
+*.idsig
+output-metadata.json
+
+# Local scratch
+.kotlin/
+.cxx/
+.externalNativeBuild/
+*.log
+*.tmp
+*.swp
+*~
+.vscode/
+.cursor/
+Thumbs.db
 
 # Test scratch
 .pytest_cache/

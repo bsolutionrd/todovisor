@@ -14,7 +14,7 @@ import java.io.OutputStream;
  * Copies its PDF into its own files and hands it to Gander's PdfSpikeActivity with a one-off
  * read grant, as a chat or mail app shares an attachment.
  *
- *   adb shell am start -n com.arjun.gander.spikehelper/.Go [--es target com.arjun.gander.debug]
+ *   adb shell am start -n com.arjun.gander.spikehelper/.Go [--es target com.todovisor.debug]
  */
 public class Go extends Activity {
     @Override
@@ -30,8 +30,8 @@ public class Go extends Activity {
                 for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             }
             String target = getIntent().getStringExtra("target");
-            if (target == null) target = "com.arjun.gander.debug";
-            Intent view = new Intent("com.arjun.gander.PDF_SPIKE")
+            if (target == null) target = "com.todovisor.debug";
+            Intent view = new Intent(target + ".PDF_SPIKE")
                     .setDataAndType(Uri.parse("content://com.arjun.gander.spikehelper.files/helper-spike.pdf"),
                             "application/pdf")
                     .setClassName(target, "com.arjun.gander.PdfSpikeActivity")

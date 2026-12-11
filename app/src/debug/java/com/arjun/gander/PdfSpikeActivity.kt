@@ -25,10 +25,10 @@ import java.util.concurrent.Executors
  * can be read from logcat. A document comes as the intent's data (from adb, or from another app
  * sharing one), from the file picker, or as every PDF in a folder picked as a tree.
  *
- *   adb shell am start -a com.arjun.gander.PDF_SPIKE -d <content uri> -t application/pdf \
- *     --grant-read-uri-permission -n com.arjun.gander.debug/com.arjun.gander.PdfSpikeActivity
- *   adb shell am start -a com.arjun.gander.PDF_SPIKE --es pick file|tree \
- *     -n com.arjun.gander.debug/com.arjun.gander.PdfSpikeActivity
+ *   adb shell am start -a com.todovisor.debug.PDF_SPIKE -d <content uri> -t application/pdf \
+ *     --grant-read-uri-permission -n com.todovisor.debug/com.arjun.gander.PdfSpikeActivity
+ *   adb shell am start -a com.todovisor.debug.PDF_SPIKE --es pick file|tree \
+ *     -n com.todovisor.debug/com.arjun.gander.PdfSpikeActivity
  *
  * Add --ez all true to draw every page rather than the first, and --es fault crash-draw (or
  * another of FaultyPdfRenderService's) to bind a renderer that fails on purpose.

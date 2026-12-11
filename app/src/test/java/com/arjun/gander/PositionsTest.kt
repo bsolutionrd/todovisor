@@ -139,7 +139,23 @@ class PositionsTest {
         val key = keyOf("six-pages.pdf")
         Positions.save(context, key, 4, 6)
         assertThat(Positions.place(context, key)).isNull()
-        assertThat(store().readText().trim().split(' ')).hasSize(3)
+        assertThat(store().readText().trim().split(' ')).hasSize(4)
+        assertThat(Positions.total(context, key)).isEqualTo(6)
+    }
+
+    /** The total is stored beside the page, and a line from before that still opens. */
+    @Test
+    fun theTotalIsKeptAndAnOlderLineWithoutOneStillReads() {
+        val key = keyOf("six-pages.pdf")
+        Positions.save(context, key, 2, 6)
+        assertThat(Positions.page(context, key)).isEqualTo(2)
+        assertThat(Positions.total(context, key)).isEqualTo(6)
+
+        store().writeText("legacy 3 100\nbook 4 200 1 8\n")
+        assertThat(Positions.page(context, "legacy")).isEqualTo(3)
+        assertThat(Positions.total(context, "legacy")).isEqualTo(0)
+        assertThat(Positions.place(context, "book")).isEqualTo(Positions.Place(1, 8))
+        assertThat(Positions.total(context, "book")).isEqualTo(0)
     }
 
     /**
@@ -174,12 +190,16 @@ class PositionsTest {
     @Test
     fun aLineWithADamagedPlaceIsPassedOver() {
         store().writeText(
-            "four 3 100 2\nletters 3 100 two 5\nless 3 100 -1 5\nsix 3 100 2 5 9\ngood 3 100 2 5\n"
+            "four 3 100 zz\nletters 3 100 two 5\nless 3 100 -1 5\nseven 3 100 2 5 9 1\n" +
+                "good 3 100 2 5\nwithtotal 4 100 2 5 9\n"
         )
-        for (key in listOf("four", "letters", "less", "six")) {
+        for (key in listOf("four", "letters", "less", "seven")) {
             assertThat(Positions.page(context, key)).isEqualTo(0)
             assertThat(Positions.place(context, key)).isNull()
         }
         assertThat(Positions.place(context, "good")).isEqualTo(Positions.Place(2, 5))
+        assertThat(Positions.page(context, "withtotal")).isEqualTo(4)
+        assertThat(Positions.place(context, "withtotal")).isEqualTo(Positions.Place(2, 5))
+        assertThat(Positions.total(context, "withtotal")).isEqualTo(9)
     }
 }

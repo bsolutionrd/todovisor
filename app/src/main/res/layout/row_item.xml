@@ -2,15 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="2dp"
     android:orientation="horizontal"
     android:baselineAligned="false"
     android:gravity="center_vertical"
-    android:minHeight="60dp"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
-    android:background="?attr/selectableItemBackground">
+    android:minHeight="72dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:background="@drawable/row_card"
+    android:foreground="?attr/selectableItemBackground">
 
     <!-- The row itself carries the description (set in RowAdapter), so the badge,
          thumbnail, title and subtitle are one TalkBack stop rather than four -->
@@ -63,7 +68,36 @@
             android:ellipsize="end"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <ProgressBar
+            android:id="@+id/readProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progressDrawable="@drawable/progress_track"
+            android:visibility="gone" />
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/pinnedMark"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/pin_dot"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/overflow"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/recent_menu"
+        android:src="@drawable/ic_more"
+        android:tint="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
 
     <!-- Shown while a folder's photos are being picked, on the rows that can be: ticked or
          empty. The row says which to a screen reader, so this is for the eye. -->

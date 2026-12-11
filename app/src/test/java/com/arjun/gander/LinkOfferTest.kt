@@ -29,7 +29,7 @@ class LinkOfferTest {
         listOf(
             "intent://example.com#Intent;scheme=https;end",
             "file:///sdcard/Download/a.pdf",
-            "content://com.arjun.gander.debug.fileprovider/cache/x",
+            "content://com.todovisor.debug.fileprovider/cache/x",
             "javascript:alert(1)",
             "ftp://example.com/file",
             "market://details?id=com.example",

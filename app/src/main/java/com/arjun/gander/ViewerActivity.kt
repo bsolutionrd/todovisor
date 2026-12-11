@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Rect
@@ -19,7 +20,11 @@ import android.print.PrintManager
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.text.InputType
+import android.text.format.DateFormat
+import android.text.format.Formatter
 import android.view.GestureDetector
+import android.view.MenuItem
+import android.view.Surface
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -181,6 +186,13 @@ open class ViewerActivity : AppCompatActivity() {
     /** Whether the reader asked to see a Markdown file or a web page as text: see [setUpShowAsText]. */
     private var asTextAsked = false
 
+    /** The file on screen, kept so a menu action can describe it after onCreate has returned. */
+    private var openUri: Uri? = null
+    private var openName = ""
+    private var openExt = ""
+    private var openMime: String? = null
+    private var rotationLocked = false
+
     /** Whether the card on show has a button for the simple view, which asks over the channel. */
     private var cardOffersSimple = false
 
@@ -304,6 +316,10 @@ open class ViewerActivity : AppCompatActivity() {
         toolbar.title = name
         val ext = name.substringAfterLast('.', "").lowercase()
         val mime = runCatching { contentResolver.getType(uri) }.getOrNull() ?: intent.type
+        openUri = uri
+        openName = name
+        openExt = ext
+        openMime = mime
 
         // Picker selections carry a persistable grant, and a file in an added folder is kept
         // open by the folder's; both go in Recents. Anything else throws here and is skipped.
@@ -390,8 +406,17 @@ open class ViewerActivity : AppCompatActivity() {
         // A file of no known format that reads as text opens as text, with no card to tap
         // through, and the line under its name says so. Issue #51.
         whetherText(uri) { text ->
-            if (text) toolbar.subtitle = getString(R.string.unknown_shown_as_text)
-            show(if (text) FileKind.TEXT else detected)
+            when (text) {
+                true -> {
+                    toolbar.subtitle = getString(R.string.unknown_shown_as_text)
+                    show(FileKind.TEXT)
+                }
+                false -> {
+                    show(detected)
+                    offerPlainText()
+                }
+                null -> show(detected)
+            }
         }
     }
 
@@ -486,9 +511,23 @@ open class ViewerActivity : AppCompatActivity() {
     private fun whetherText(
         uri: Uri,
         test: (InputStream) -> Boolean = ::readsAsText,
-        then: (Boolean) -> Unit,
+        then: (Boolean?) -> Unit,
     ) = offMain(then) { app ->
-        runCatching { app.contentResolver.openInputStream(uri)?.use(test) }.getOrNull() == true
+        runCatching { app.contentResolver.openInputStream(uri)?.use(test) }.getOrNull()
+    }
+
+    /** An opened file of no known format can still be read as plain text. */
+    private fun offerPlainText() {
+        if (isFinishing) return
+        DialogBuilder(nightChrome.dialogs)
+            .setTitle(R.string.open_as_plain_text)
+            .setMessage(R.string.open_as_plain_text_message)
+            .setPositiveButton(R.string.open_as_plain_text) { _, _ ->
+                asTextAsked = true
+                recreate()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /**
@@ -581,6 +620,75 @@ open class ViewerActivity : AppCompatActivity() {
         }
 
         photos.pointAt(toolbar, uri)
+        toolbar.menu.findItem(R.id.action_file_details)?.setOnMenuItemClickListener {
+            showFileDetails()
+            true
+        }
+        toolbar.menu.findItem(R.id.action_lock_rotation)?.setOnMenuItemClickListener {
+            toggleRotationLock(it)
+            true
+        }
+    }
+
+    private fun toggleRotationLock(item: MenuItem) {
+        rotationLocked = !rotationLocked
+        item.isChecked = rotationLocked
+        requestedOrientation = if (!rotationLocked) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            when (display.rotation) {
+                Surface.ROTATION_90 -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                Surface.ROTATION_180 -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
+                Surface.ROTATION_270 -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
+                else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+        }
+    }
+
+    private fun showFileDetails() {
+        val uri = openUri ?: return
+        val size = runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L
+            }
+        }.getOrNull() ?: -1L
+        val modified = runCatching {
+            contentResolver.query(
+                uri,
+                arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED),
+                null, null, null,
+            )?.use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L }
+        }.getOrNull()
+        val pages = readout.pageTotal.takeIf { it >= 1 }
+        val kind = detect(openExt, openMime)
+        val type = openMime ?: openExt.uppercase().ifEmpty { "—" }
+        val sizeText = if (size >= 0) {
+            getString(R.string.detail_exact_size, Formatter.formatShortFileSize(this, size), "%,d".format(size))
+        } else {
+            "—"
+        }
+        val whenText = if (modified != null && modified > 0) {
+            DateFormat.getMediumDateFormat(this).format(java.util.Date(modified))
+        } else {
+            "—"
+        }
+        val pageLabel = when (kind) {
+            FileKind.XLSX -> R.string.detail_sheets
+            FileKind.PPTX -> R.string.detail_slides
+            else -> R.string.detail_pages
+        }
+        val body = buildString {
+            append(getString(R.string.detail_name)).append(": ").appendLine(openName)
+            append(getString(R.string.detail_type)).append(": ").appendLine(type)
+            append(getString(R.string.detail_size)).append(": ").appendLine(sizeText)
+            append(getString(R.string.detail_modified)).append(": ").appendLine(whenText)
+            if (pages != null) append(getString(pageLabel)).append(": ").append(pages)
+        }
+        DialogBuilder(nightChrome.dialogs)
+            .setTitle(R.string.file_details)
+            .setMessage(body)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun inFront() = !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -911,6 +1019,7 @@ open class ViewerActivity : AppCompatActivity() {
                 readout.showContentsItem()
                 readout.setText()
                 readout.show()
+                openUri?.let { Recents.noteProgress(this, it, said.n, said.of) }
             }
             is PortMessage.SearchCount ->
                 search.counted(said.at, said.total, said.done)
@@ -1218,11 +1327,23 @@ open class ViewerActivity : AppCompatActivity() {
         } else {
             null
         }
+        val documentTaps = if (documentChrome != null) {
+            GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    val chrome = documentChrome ?: return false
+                    readout.followChrome(chrome.toggle())
+                    return false
+                }
+            })
+        } else {
+            null
+        }
         // Not consumed: the document still takes every touch
         web.setOnTouchListener { _, event ->
             documentChrome?.touched(event)
             doubleTapZoom?.touched(event)
             pictureTaps?.onTouchEvent(event)
+            documentTaps?.onTouchEvent(event)
             false
         }
 
@@ -1495,7 +1616,7 @@ open class ViewerActivity : AppCompatActivity() {
         super.onStart()
         playerScreen?.started()
         // Delete for good is set in a folder's menu, which may have been changed while this was behind it
-        findViewById<MaterialToolbar>(R.id.toolbar)?.menu?.findItem(R.id.action_delete)?.showDelete(this)
+        findViewById<MaterialToolbar>(R.id.toolbar)?.menu?.findItem(R.id.action_delete)?.isVisible = false
     }
 
     /** A track may play on with the screen off: see [PlayerScreen.stopped]. */

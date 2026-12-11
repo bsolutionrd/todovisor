@@ -79,7 +79,7 @@ internal class DocumentChrome(
         // First in the frame, so a screen reader comes to it before the document, and drawn over
         // the document all the same by standing higher. Not by elevation, which Material adds to
         // the toolbar's own and tints its surface deeper for.
-        translationZ = toolbar.elevation
+        translationZ = toolbar.elevation.coerceAtLeast(4f * density)
     }
 
     // As float() found them, for land()
@@ -384,6 +384,16 @@ internal class DocumentChrome(
     }
 
     private fun held() = searching || !focused || screenReader()
+
+    /** Whether the title bar is on screen, rather than slid away. */
+    fun shown(): Boolean = top.visibility == View.VISIBLE && top.translationY > -top.height + 1f
+
+    /** A tap on the document hides the bar, or brings it back. */
+    fun toggle(): Boolean {
+        val showIt = !shown()
+        show(showIt)
+        return showIt
+    }
 
     /** All of the bar on screen, or none of it, in the time the rest of the way takes. */
     private fun show(visible: Boolean) {

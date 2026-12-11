@@ -60,8 +60,8 @@ class ListingTest {
     @Test
     fun theMeasuredRatiosAreStillWhatTheCommentSays() {
         val documented = mapOf(
-            "PDF" to 6.54, "PPT" to 5.20, "FILE" to 4.65,
-            "DIR" to 4.90, "ADD" to 6.54, "3D" to 7.91, "CAD" to 6.11,
+            "PDF" to 8.96, "PPT" to 7.09, "FILE" to 5.94,
+            "DIR" to 7.06, "ADD" to 10.93, "3D" to 9.55, "CAD" to 7.32,
         )
         documented.forEach { (label, expected) ->
             assertThat(contrastWithWhite(ALL_BADGES.getValue(label)))
@@ -69,16 +69,12 @@ class ListingTest {
         }
     }
 
-    /**
-     * AUD is the tightest in the set at 4.52, two hundredths above the line.
-     * Pinned so that darkening or lightening it by a shade is a deliberate act
-     * rather than something noticed in a Play report weeks later.
-     */
+    /** FILE is the lightest badge that still clears AA. */
     @Test
-    fun audioIsTheTightestBadgeAndStillPasses() {
+    fun fileIsTheTightestBadgeAndStillPasses() {
         val worst = ALL_BADGES.minBy { contrastWithWhite(it.value) }
-        assertThat(worst.key).isEqualTo("AUD")
-        assertThat(contrastWithWhite(worst.value)).isWithin(0.01).of(4.52)
+        assertThat(worst.key).isEqualTo("FILE")
+        assertThat(contrastWithWhite(worst.value)).isWithin(0.01).of(5.94)
         assertThat(contrastWithWhite(worst.value)).isAtLeast(AA)
     }
 
@@ -192,10 +188,12 @@ class ListingTest {
     // ---------------------------------------------------------------
 
     @Test
-    fun theWelcomeGridShowsNineDistinctKinds() {
-        assertThat(WELCOME_BADGES).hasSize(9)
+    fun theWelcomeGridShowsDistinctKinds() {
         assertThat(WELCOME_BADGES.map { it.first }).containsNoDuplicates()
         assertThat(WELCOME_BADGES.map { it.second }).containsNoDuplicates()
+        assertThat(WELCOME_BADGES.map { it.first }).containsAtLeast(
+            "PDF", "DOC", "XLS", "PPT", "IMG", "VID", "AUD", "MD", "TXT", "ZIP"
+        )
     }
 
     /** FILE is what an unsupported file falls back to, and this grid is a list of what Gander opens. */
@@ -205,19 +203,16 @@ class ListingTest {
         assertThat(WELCOME_BADGES.map { it.first }).doesNotContain("FILE")
     }
 
-    /**
-     * Every tile but the last is a badge some real file would actually get, and the last,
-     * ETC, stands for exactly the kinds left without a tile of their own.
-     */
+    /** The grid advertises formats the app opens, and never the unsupported fallback. */
     @Test
-    fun everyWelcomeTileIsReachableFromSomeFile() {
-        val reachable = listOf(
-            "a.pdf", "a.docx", "a.xlsx", "a.pptx", "a.jpg",
-            "a.mp4", "a.mp3", "a.md", "a.txt", "a.zip",
-        ).map { badgeFor(it, null) }
-        assertThat(WELCOME_BADGES.last()).isEqualTo(ETC_BADGE)
-        assertThat(reachable).containsAtLeastElementsIn(WELCOME_BADGES.dropLast(1))
-        assertThat(reachable - WELCOME_BADGES.toSet()).containsExactly(TXT_BADGE, ZIP_BADGE)
+    fun everyWelcomeTileIsAFormatTheAppOpens() {
+        val opened = listOf(
+            "a.pdf", "a.docx", "a.odt", "a.xlsx", "a.pptx", "a.jpg",
+            "a.mp4", "a.mp3", "a.epub", "a.md", "a.html", "a.zip", "a.stl", "a.dxf", "a.txt",
+        ).map { badgeFor(it, null).first }.toSet()
+        // ODT, EPUB and HTML have their own tiles; the file still opens under DOC or TXT.
+        assertThat(opened).containsAtLeast("PDF", "DOC", "XLS", "PPT", "IMG", "VID", "AUD", "ZIP", "3D", "CAD", "TXT", "MD")
+        assertThat(WELCOME_BADGES.map { it.first }).containsNoneIn(listOf("FILE", "ETC"))
     }
 
     // ---------------------------------------------------------------

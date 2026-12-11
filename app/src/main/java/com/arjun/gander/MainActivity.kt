@@ -16,7 +16,10 @@ import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.widget.EditText
+import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -33,6 +36,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -77,6 +81,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchBar: View
     private lateinit var searchInput: EditText
     private lateinit var searchClose: View
+    private lateinit var promiseBand: View
+    private lateinit var homeIntro: View
+    private lateinit var filterScroller: View
+    private lateinit var sortLabel: TextView
+    private lateinit var filterChips: ChipGroup
+    private var syncingChips = false
+    private var chipsReady = false
 
     /**
      * A row taken off the screen whose removal waits for its Undo bar to go, issue #39.
@@ -168,7 +179,7 @@ class MainActivity : AppCompatActivity() {
             // Out of picking photos first, which leaves the reader in the folder, then out of
             // a search, which leaves the whole folder
             if (picked != null) return stopPicking()
-            if (query != null) {
+            if (!query.isNullOrEmpty()) {
                 closeSearch()
                 return render(reread = false)
             }
@@ -225,13 +236,9 @@ class MainActivity : AppCompatActivity() {
                 R.id.action_search -> { openSearch(); true }
                 R.id.action_sort -> { showSortDialog(); true }
                 R.id.action_filter -> { showFilterDialog(); true }
-                R.id.action_select -> { pick(emptySet()); true }
-                R.id.action_delete -> { askToTrash(); true }
-                R.id.action_delete_for_good -> {
-                    Settings.setDeleteForGood(this, !Settings.deleteForGood(this))
-                    drawBar()
-                    true
-                }
+                R.id.action_select, R.id.action_delete, R.id.action_delete_for_good -> true
+                R.id.action_theme -> { showThemeDialog(); true }
+                R.id.action_clear_recents -> { confirmClearRecents(); true }
                 R.id.action_play -> { openPlayListing(); true }
                 R.id.action_share_app -> { shareGander(); true }
                 R.id.action_about -> { showAbout(); true }
@@ -286,6 +293,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.addFolderButton).setOnClickListener { openTree.launch(null) }
 
         setUpSearch()
+        setUpBrowseChrome()
         restoreStack(savedInstanceState)
         restoreFilters(savedInstanceState)
         savedInstanceState?.getString(STATE_QUERY)?.let { saved ->
@@ -296,6 +304,7 @@ class MainActivity : AppCompatActivity() {
         adapter.pick(picked)
         bin.restore(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, backCallback)
+        chipsReady = true
     }
 
     /**
@@ -398,10 +407,11 @@ class MainActivity : AppCompatActivity() {
     private fun showAbout() {
         val view = layoutInflater.inflate(R.layout.dialog_about, null)
 
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }
-            .getOrNull().orEmpty()
+        val info = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        val version = info?.versionName.orEmpty()
+        val code = if (info == null) 0 else androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)
         view.findViewById<TextView>(R.id.aboutVersion).text =
-            getString(R.string.about_version, version)
+            getString(R.string.about_version_line, version, code)
 
         val permissions = requestedPermissions()
         val field = view.findViewById<TextView>(R.id.aboutPermissions)
@@ -581,6 +591,7 @@ class MainActivity : AppCompatActivity() {
                 // moved on cannot put the welcome block back over a folder they are in.
                 welcome.visibility = if (screen.welcome) View.VISIBLE else View.GONE
                 list.visibility = if (screen.welcome) View.GONE else View.VISIBLE
+                applyBrowseChrome(screen.welcome)
                 adapter.submit(screen.rows)
                 // A search narrows from the top of the list, where its first match is
                 if (fromTop) list.scrollToPosition(0)
@@ -624,34 +635,20 @@ class MainActivity : AppCompatActivity() {
             getString(if (picking != null) R.string.stop_selecting else R.string.back)
 
         val inFolder = here != null
-        // The search bar stays up while photos are picked, so the reader can see what narrowed
-        // the rows, but it cannot be changed then: a picked photo the new name hid would either
-        // be deleted unseen or quietly unpicked. Its close button keeps its room, so the box
-        // doesn't stretch to the edge as picking starts.
-        searchBar.visibility = if (inFolder && query != null) View.VISIBLE else View.GONE
-        searchInput.isEnabled = picking == null
-        searchClose.visibility = if (picking == null) View.VISIBLE else View.INVISIBLE
-        toolbar.menu.findItem(R.id.action_search)?.isVisible = inFolder && picking == null && query == null
-        toolbar.menu.findItem(R.id.action_sort)?.isVisible = inFolder && picking == null
-        toolbar.menu.findItem(R.id.action_filter)?.isVisible = inFolder && picking == null
-        toolbar.menu.findItem(R.id.action_select)?.apply {
-            isVisible = inFolder && picking == null && pickableIn == here
-            setTitle(selectWord())
-        }
-        toolbar.menu.findItem(R.id.action_delete_for_good)?.apply {
-            isVisible = inFolder && pickableIn == here
-            isChecked = Settings.deleteForGood(this@MainActivity)
-        }
-        toolbar.menu.findItem(R.id.action_delete)?.apply {
-            isVisible = picking != null
-            showDelete(this@MainActivity)
-            // It has nothing to ask about until a photo is picked
-            isEnabled = !picking.isNullOrEmpty()
-            icon?.alpha = if (picking.isNullOrEmpty()) DISABLED_ALPHA else 255
-        }
+        searchBar.visibility = if (inFolder) View.VISIBLE else View.GONE
+        searchInput.isEnabled = true
+        searchClose.visibility = View.VISIBLE
+        toolbar.menu.findItem(R.id.action_search)?.isVisible = inFolder && query.isNullOrEmpty()
+        toolbar.menu.findItem(R.id.action_sort)?.isVisible = inFolder
+        toolbar.menu.findItem(R.id.action_filter)?.isVisible = inFolder
+        toolbar.menu.findItem(R.id.action_select)?.isVisible = false
+        toolbar.menu.findItem(R.id.action_delete_for_good)?.isVisible = false
+        toolbar.menu.findItem(R.id.action_delete)?.isVisible = false
         toolbar.menu.findItem(R.id.action_play)?.isVisible = !inFolder
         toolbar.menu.findItem(R.id.action_share_app)?.isVisible = !inFolder
         toolbar.menu.findItem(R.id.action_about)?.isVisible = !inFolder
+        toolbar.menu.findItem(R.id.action_theme)?.isVisible = true
+        toolbar.menu.findItem(R.id.action_clear_recents)?.isVisible = !inFolder
 
         val filterSummary = if (inFolder && activeFilters.isNotEmpty()) {
             SUPPORTED_FILTER_TYPES
@@ -662,6 +659,138 @@ class MainActivity : AppCompatActivity() {
             null
         }
         toolbar.subtitle = if (filterSummary != null) getString(R.string.filter_subtitle, filterSummary) else null
+        if (::sortLabel.isInitialized) {
+            sortLabel.visibility = if (inFolder) View.VISIBLE else View.GONE
+            sortLabel.text = getString(R.string.sort_line, sortName())
+        }
+        syncChips()
+    }
+
+    /** Home chrome stays off the first-run screen, and the chips follow the list. */
+    private fun applyBrowseChrome(welcome: Boolean) {
+        val home = stack.isEmpty() && !welcome
+        if (!::promiseBand.isInitialized) return
+        promiseBand.visibility = if (home) View.VISIBLE else View.GONE
+        homeIntro.visibility = if (home) View.VISIBLE else View.GONE
+        filterScroller.visibility = if (welcome) View.GONE else View.VISIBLE
+    }
+
+    private fun setUpBrowseChrome() {
+        promiseBand = findViewById(R.id.promiseBand)
+        homeIntro = findViewById(R.id.homeIntro)
+        filterScroller = findViewById(R.id.filterScroller)
+        sortLabel = findViewById(R.id.sortLabel)
+        filterChips = findViewById(R.id.filterChips)
+        sortLabel.setOnClickListener { showSortDialog() }
+        filterChips.setOnCheckedStateChangeListener { _, _ ->
+            if (!chipsReady || syncingChips) return@setOnCheckedStateChangeListener
+            activeFilters.clear()
+            when (filterChips.checkedChipId) {
+                R.id.chipPdf -> activeFilters += "PDF"
+                R.id.chipWord -> activeFilters += "DOC"
+                R.id.chipExcel -> activeFilters += "XLS"
+                R.id.chipMedia -> activeFilters += setOf("IMG", "VID", "AUD")
+                R.id.chipOther -> activeFilters += setOf("PPT", "MD", "TXT", "3D", "CAD", "ZIP")
+            }
+            render(reread = false, fromTop = true)
+        }
+        emphasize(findViewById(R.id.homeHeadline), getString(R.string.home_headline))
+        findViewById<TextView>(R.id.welcomeHeadline)?.let { emphasize(it, it.text.toString()) }
+    }
+
+    /** Paints the accent word of a headline when the string contains one. */
+    private fun emphasize(view: TextView, sentence: String) {
+        val word = listOf("cualquier", "any", "lo que").firstOrNull { sentence.contains(it, ignoreCase = true) }
+            ?: return
+        val start = sentence.indexOf(word, ignoreCase = true)
+        view.text = SpannableString(sentence).apply {
+            setSpan(
+                ForegroundColorSpan(MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary)),
+                start,
+                start + word.length,
+                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+    }
+
+    private fun sortName(): String = when (Settings.sortOrder(this)) {
+        Settings.SortOrder.NAME_AZ -> getString(R.string.sort_name_az)
+        Settings.SortOrder.NAME_ZA -> getString(R.string.sort_name_za)
+        Settings.SortOrder.TYPE -> getString(R.string.sort_type)
+        Settings.SortOrder.NEWEST -> getString(R.string.sort_newest)
+        Settings.SortOrder.OLDEST -> getString(R.string.sort_oldest)
+        Settings.SortOrder.LARGEST -> getString(R.string.sort_largest)
+        Settings.SortOrder.SMALLEST -> getString(R.string.sort_smallest)
+    }
+
+    private fun syncChips() {
+        if (!::filterChips.isInitialized) return
+        val id = when (activeFilters) {
+            emptySet<String>() -> R.id.chipAll
+            setOf("PDF") -> R.id.chipPdf
+            setOf("DOC") -> R.id.chipWord
+            setOf("XLS") -> R.id.chipExcel
+            setOf("IMG", "VID", "AUD") -> R.id.chipMedia
+            setOf("PPT", "MD", "TXT", "3D", "CAD", "ZIP") -> R.id.chipOther
+            else -> View.NO_ID
+        }
+        if (filterChips.checkedChipId == id) return
+        syncingChips = true
+        if (id == View.NO_ID) filterChips.clearCheck() else filterChips.check(id)
+        syncingChips = false
+    }
+
+    private fun showThemeDialog() {
+        val modes = Settings.ThemeMode.entries
+        val labels = arrayOf(
+            getString(R.string.theme_system),
+            getString(R.string.theme_light),
+            getString(R.string.theme_dark),
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.theme)
+            .setSingleChoiceItems(labels, modes.indexOf(Settings.themeMode(this))) { dialog, which ->
+                Settings.setThemeMode(this, modes[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmClearRecents() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.clear_recents)
+            .setMessage(R.string.clear_recents_message)
+            .setPositiveButton(R.string.clear_recents_confirm) { _, _ ->
+                Recents.clear(this)
+                render(reread = false)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun recentMenu(anchor: View, entry: Recents.Entry) {
+        PopupMenu(this, anchor).apply {
+            menu.add(0, 1, 0, if (entry.pinned) R.string.unpin else R.string.pin)
+            menu.add(0, 2, 1, R.string.remove_from_recents)
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    1 -> {
+                        Recents.setPinned(this@MainActivity, entry.uri, !entry.pinned)
+                        render(reread = false)
+                    }
+                    2 -> askToRemove(
+                        R.string.remove_recent_title,
+                        getString(R.string.remove_recent_message, entry.name),
+                        {},
+                    ) {
+                        Recents.remove(this@MainActivity, entry.uri)
+                        render(reread = false)
+                    }
+                }
+                true
+            }
+        }.show()
     }
 
     /** Select photos where only photos can be picked here, and Select files where videos or audio can too. */
@@ -684,7 +813,8 @@ class MainActivity : AppCompatActivity() {
         drawBar()
     }
 
-    /** Asks Android to move the photos picked to its trash, which it does after a yes in its own prompt. */
+    /** Kept so a future read-only build can see the old path. The menu no longer calls it. */
+    @Suppress("unused")
     private fun askToTrash() {
         val photos = picked?.toList().orEmpty()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
@@ -817,7 +947,7 @@ class MainActivity : AppCompatActivity() {
                 val uri = r.uri.toUri()
                 rows += Row.Item(
                     badge, color, r.name,
-                    DateUtils.getRelativeTimeSpanString(r.time).toString(),
+                    recentSubtitle(r),
                     onClick = { openInViewer(uri) },
                     onRemove = { kept ->
                         // A folder's file stays open through the folder, so it loses nothing
@@ -838,7 +968,11 @@ class MainActivity : AppCompatActivity() {
                         }
                     },
                     thumbUri = uri.takeIf { Thumbs.supported(FileKind.detect(ext, null), ext) },
-                    thumbExt = ext
+                    thumbExt = ext,
+                    progressPage = r.page,
+                    progressTotal = r.total,
+                    pinned = r.pinned,
+                    onMenu = { recentMenu(it, r) },
                 )
             }
         }
@@ -921,7 +1055,7 @@ class MainActivity : AppCompatActivity() {
                 },
                 thumbExt = ext,
                 // A photo, video or audio file Android can move to its bin, which is what picking is for
-                pickKey = fileUri.toString().takeIf { binnedAs(f.name, f.mime) != null && mayTrash(fileUri) }
+                pickKey = null
             )
         }
         if (rows.isEmpty()) {
@@ -978,9 +1112,24 @@ class MainActivity : AppCompatActivity() {
 
     /** Goes into a folder, leaving any search behind in the one it was typed in. */
     private fun enter(crumb: Crumb) {
-        closeSearch()
+        query = ""
+        if (searchInput.text.isNotEmpty()) searchInput.text.clear()
+        hideKeyboard()
         stack.addLast(crumb)
         render()
+    }
+
+    /** Size, when known, then when it was opened, then how far the reading got. */
+    private fun recentSubtitle(r: Recents.Entry): String {
+        val whenOpened = DateUtils.getRelativeTimeSpanString(r.time).toString()
+        val size = if (r.size > 0) Formatter.formatShortFileSize(this, r.size) else null
+        val progress = if (r.total >= 2 && r.page in 1..r.total) {
+            val slides = r.name.substringAfterLast('.', "").lowercase() in setOf("pptx", "ppsx", "pptm", "potx")
+            getString(if (slides) R.string.progress_slide else R.string.progress_page, r.page, r.total)
+        } else {
+            null
+        }
+        return listOfNotNull(size, whenOpened, progress).joinToString(" · ")
     }
 
     /** Wires the folder's search bar, which [drawBar] shows while [query] is not null. */
@@ -1015,11 +1164,11 @@ class MainActivity : AppCompatActivity() {
             .showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT)
     }
 
-    /** Closes the search bar and forgets what was in it. The caller redraws. */
+    /** Clears the search without leaving the folder. The caller redraws. */
     private fun closeSearch() {
-        if (query == null) return
+        if (query.isNullOrEmpty()) return
         hideKeyboard()
-        query = null
+        query = if (stack.isNotEmpty()) "" else null
         searchInput.text.clear()
         searchInput.clearFocus()
         drawBar()

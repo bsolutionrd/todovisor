@@ -19,6 +19,34 @@ object Settings {
     private const val PREFS = "viewer"
     private const val KEY_NIGHT = "night"
     private const val KEY_SORT_ORDER = "folder_sort_order"
+    private const val KEY_THEME = "theme_mode"
+
+    enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+    fun themeMode(context: Context): ThemeMode {
+        val name = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_THEME, ThemeMode.SYSTEM.name)
+        return runCatching { ThemeMode.valueOf(name ?: ThemeMode.SYSTEM.name) }
+            .getOrDefault(ThemeMode.SYSTEM)
+    }
+
+    fun setThemeMode(context: Context, mode: ThemeMode) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit { putString(KEY_THEME, mode.name) }
+        applyTheme(mode)
+    }
+
+    fun applyStoredTheme(context: Context) = applyTheme(themeMode(context))
+
+    private fun applyTheme(mode: ThemeMode) {
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+            when (mode) {
+                ThemeMode.SYSTEM -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                ThemeMode.LIGHT -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+                ThemeMode.DARK -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            }
+        )
+    }
 
     // Named for books, which had it first; renaming it would lose the size already chosen
     private const val KEY_TEXT_SIZE = "book_text_size"

@@ -95,8 +95,20 @@ internal class PageReadout(
      * A no-op until a paged document, a PDF in either view, a Word document or a book, has said
      * it is more than one page long, since nothing else sets the total.
      */
+    private var chromeAway = false
+
+    /** The title bar was hidden or brought back by a tap. The pill goes with it. */
+    fun followChrome(visible: Boolean) {
+        chromeAway = !visible
+        if (!visible) fader.hideNow()
+        else if (pageTotal >= 2) {
+            fader.show()
+            restartIdle()
+        }
+    }
+
     fun show() {
-        if (pageTotal < 2 || searchOpen()) return
+        if (chromeAway || pageTotal < 2 || searchOpen()) return
         // While the thumb has hold of it, where the pill sits and whether it is up at
         // all belong to the drag. The number is set where it changes, not here: this
         // runs once a frame for the length of a fling, and the text is the same on all

@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.arjun.gander"
+        applicationId = "com.todovisor"
         minSdk = 26
         targetSdk = 36
         versionCode = 47

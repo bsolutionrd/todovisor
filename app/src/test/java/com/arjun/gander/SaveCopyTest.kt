@@ -149,6 +149,6 @@ class SaveCopyTest {
         // Nothing to read: an app nobody has, Gander's own place, or an address that isn't a document's
         assertThat(said("content://com.example.gone/document/a%2Fb.pdf")).isEqualTo("Copy saved")
         assertThat(said(disk.uri("copy.pdf").toString())).isEqualTo("Copy saved")
-        assertThat(said("content://com.arjun.gander.fileprovider/cache/out.pdf")).isEqualTo("Copy saved")
+        assertThat(said("content://com.todovisor.fileprovider/cache/out.pdf")).isEqualTo("Copy saved")
     }
 }

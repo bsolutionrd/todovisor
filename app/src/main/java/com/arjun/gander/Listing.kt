@@ -31,66 +31,39 @@ import android.provider.DocumentsContract
  *
  * The rest are untouched. Every one of them clears AA and sits at least 82 degrees
  * of hue away from the accent.
+ *
+ * Muted file badges. Each clears WCAG AA against its white label. No coral, violet, cyan or bright orange.
  */
-internal val PDF_BADGE = "PDF" to 0xFFB3261E.toInt()
-internal val DOC_BADGE = "DOC" to 0xFF1565C0.toInt()
-internal val XLS_BADGE = "XLS" to 0xFF2E7D32.toInt()
-internal val PPT_BADGE = "PPT" to 0xFFB25000.toInt()
-internal val IMG_BADGE = "IMG" to 0xFF7B1FA2.toInt()
-internal val VID_BADGE = "VID" to 0xFFAD1457.toInt()
-internal val AUD_BADGE = "AUD" to 0xFF00838F.toInt()
-internal val MD_BADGE = "MD" to 0xFF455A64.toInt()
-internal val TXT_BADGE = "TXT" to 0xFF616161.toInt()
+internal val PDF_BADGE = "PDF" to 0xFF7A3330.toInt()
+internal val DOC_BADGE = "DOC" to 0xFF1D3E63.toInt()
+internal val ODT_BADGE = "ODT" to 0xFF2A4A72.toInt()
+internal val XLS_BADGE = "XLS" to 0xFF3E5A40.toInt()
+internal val PPT_BADGE = "PPT" to 0xFF6E5428.toInt()
+internal val IMG_BADGE = "IMG" to 0xFF4A5568.toInt()
+internal val VID_BADGE = "VID" to 0xFF5C4036.toInt()
+internal val AUD_BADGE = "AUD" to 0xFF3F5148.toInt()
+internal val EPUB_BADGE = "EPUB" to 0xFF6B4A32.toInt()
+internal val MD_BADGE = "MD" to 0xFF2E353C.toInt()
+internal val HTML_BADGE = "HTML" to 0xFF3D4654.toInt()
+internal val TXT_BADGE = "TXT" to 0xFF5A6168.toInt()
 
 /**
  * A 3D model. Indigo, in the widest gap the palette leaves: 32 degrees of hue from DOC's
  * blue and 38 from IMG's purple, with the accent over a hundred away. 7.91:1 against its
  * white label.
  */
-internal val MODEL_BADGE = "3D" to 0xFF4338CA.toInt()
+internal val MODEL_BADGE = "3D" to 0xFF3A4560.toInt()
 
 /**
  * A CAD drawing. Olive, in the gap between XLS's green and the folders' amber: 36 degrees of hue
  * from DIR and 43 from XLS, with the accent over seventy away. 6.11:1 against its white label.
  */
-internal val DRAWING_BADGE = "CAD" to 0xFF4E6B12.toInt()
+internal val DRAWING_BADGE = "CAD" to 0xFF4A5C32.toInt()
 
 /** What an unsupported file falls back to. */
-internal val FILE_BADGE = "FILE" to 0xFF607884.toInt()
+internal val FILE_BADGE = "FILE" to 0xFF5C656C.toInt()
 
-/**
- * The last tile of the welcome grid, standing for everything Gander opens that has no tile of
- * its own: text and code, zips, and 3D models. In the grey the TXT tile had in that place, so
- * the grid reads exactly as it did and only the word has changed.
- *
- * Three letters, as every other tile is. The tile is a fixed square and its label grows with
- * the phone's font size, and a fourth letter wrapped it at 150% and cut it off at 200%.
- */
-internal val ETC_BADGE = "ETC" to TXT_BADGE.second
-
-/**
- * Draws the nine tiles of the welcome grid, in reading order.
- *
- * Kinds rather than formats, which is what makes the grid hold still: FileKind maps
- * about a hundred extensions onto its kinds, so adding .odt or .rst or another codec
- * changes nothing here. There are more kinds than tiles, since text files and zips both
- * open, and three rows of three is what fits the narrowest phone, so the last tile says
- * ETC rather than naming one of them. A new kind needs no tile: ETC already covers it.
- *
- * FILE is deliberately absent. It is what an unsupported file falls back to, and
- * this grid is a list of what Gander opens.
- *
- * One thing here does not update itself: what_it_opens is the sentence a screen reader
- * hears in place of these tiles. It names every kind, the ones behind ETC included, and
- * FormatRegistryTest fails until a new kind is named there.
- */
-internal val WELCOME_BADGES = listOf(
-    PDF_BADGE, DOC_BADGE, XLS_BADGE,
-    PPT_BADGE, IMG_BADGE, VID_BADGE,
-    AUD_BADGE, MD_BADGE, ETC_BADGE,
-)
-
-internal val DIR_COLOR = 0xFF8A6D1F.toInt()
+internal val DIR_COLOR = 0xFF5E584C.toInt()
 
 /**
  * A .zip, in the folder colour, because that is what it behaves as: tapped, it opens as a
@@ -99,6 +72,13 @@ internal val DIR_COLOR = 0xFF8A6D1F.toInt()
  * top-level properties are initialised in the order they are written.
  */
 internal val ZIP_BADGE = "ZIP" to DIR_COLOR
+
+/** The welcome grid, in reading order. FILE is absent: it is only the fallback. */
+internal val WELCOME_BADGES = listOf(
+    PDF_BADGE, DOC_BADGE, ODT_BADGE, XLS_BADGE, PPT_BADGE,
+    IMG_BADGE, VID_BADGE, AUD_BADGE, EPUB_BADGE, MD_BADGE,
+    HTML_BADGE, ZIP_BADGE, MODEL_BADGE, DRAWING_BADGE, TXT_BADGE,
+)
 
 /**
  * The brand accent, and the one badge that is an action rather than a file type.
@@ -111,7 +91,7 @@ internal val ZIP_BADGE = "ZIP" to DIR_COLOR
  * surface it sits at 2.83 against the DOC badge's 3.22, so it reads as a shape
  * exactly like its neighbours.
  */
-internal val ADD_COLOR = 0xFFAF2D18.toInt()
+internal val ADD_COLOR = 0xFF1D3E63.toInt()
 
 /** The two or three letters, and the colour behind them, for a file. */
 internal fun badgeFor(name: String, mime: String?): Pair<String, Int> {

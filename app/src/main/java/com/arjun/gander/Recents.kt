@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import org.json.JSONArray
@@ -20,7 +21,15 @@ import org.json.JSONObject
  */
 object Recents {
 
-    data class Entry(val uri: String, val name: String, val time: Long)
+    data class Entry(
+        val uri: String,
+        val name: String,
+        val time: Long,
+        val size: Long = -1,
+        val page: Int = 0,
+        val total: Int = 0,
+        val pinned: Boolean = false,
+    )
 
     private const val PREFS = "recents"
     private const val KEY = "items"
@@ -28,7 +37,9 @@ object Recents {
 
     fun all(context: Context): List<Entry> {
         val granted = readGrants(context)
-        return load(context).filter { opens(it, granted) }
+        val items = load(context).filter { opens(it, granted) }
+        val (pinned, rest) = items.partition { it.pinned }
+        return pinned + rest
     }
 
     /** Whether [entry] can still be opened, by its own grant or its folder's, out of [granted] as [readGrants] gives it. */
@@ -68,8 +79,21 @@ object Recents {
      */
     fun add(context: Context, uri: Uri, name: String) {
         val key = uri.toString()
+        val previous = load(context).firstOrNull { it.uri == key }
+        val measured = readSize(context, uri)
         val items = load(context).filter { it.uri != key }.toMutableList()
-        items.add(0, Entry(key, name, System.currentTimeMillis()))
+        items.add(
+            0,
+            Entry(
+                key,
+                name,
+                System.currentTimeMillis(),
+                size = if (measured > 0) measured else previous?.size ?: -1,
+                page = previous?.page ?: 0,
+                total = previous?.total ?: 0,
+                pinned = previous?.pinned == true,
+            ),
+        )
         val granted = if (items.size > MAX) readGrants(context) else emptySet()
         while (items.size > MAX) {
             val hidden = items.indexOfLast { !opens(it, granted) }
@@ -83,6 +107,26 @@ object Recents {
     fun remove(context: Context, uri: String) {
         save(context, load(context).filter { it.uri != uri })
         release(context, uri)
+    }
+
+    /** Pin or unpin a recent file. Pinned files stay at the top of [all]. */
+    fun setPinned(context: Context, uri: String, pinned: Boolean) {
+        save(context, load(context).map { if (it.uri == uri) it.copy(pinned = pinned) else it })
+    }
+
+    /** Remember how far a recent file had been read, when the viewer reports a page. */
+    fun noteProgress(context: Context, uri: Uri, page: Int, total: Int) {
+        val key = uri.toString()
+        val items = load(context)
+        if (items.none { it.uri == key }) return
+        save(context, items.map { if (it.uri == key) it.copy(page = page, total = total) else it })
+    }
+
+    /** Forget the list and give back every grant that belonged to it. */
+    fun clear(context: Context) {
+        val items = load(context)
+        save(context, emptyList())
+        items.forEach { release(context, it.uri) }
     }
 
     /**
@@ -108,7 +152,15 @@ object Recents {
         val arr = JSONArray(raw)
         (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
-            Entry(o.getString("uri"), o.getString("name"), o.getLong("time"))
+            Entry(
+                o.getString("uri"),
+                o.getString("name"),
+                o.getLong("time"),
+                size = o.optLong("size", -1),
+                page = o.optInt("page", 0),
+                total = o.optInt("total", 0),
+                pinned = o.optBoolean("pinned", false),
+            )
         }
     }.getOrDefault(emptyList())
 
@@ -120,9 +172,19 @@ object Recents {
                     .put("uri", e.uri)
                     .put("name", e.name)
                     .put("time", e.time)
+                    .put("size", e.size)
+                    .put("page", e.page)
+                    .put("total", e.total)
+                    .put("pinned", e.pinned)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit { putString(KEY, arr.toString()) }
     }
+
+    private fun readSize(context: Context, uri: Uri): Long = runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L
+        } ?: -1L
+    }.getOrDefault(-1L)
 }

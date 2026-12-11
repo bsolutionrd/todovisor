@@ -26,7 +26,7 @@ import run_spike  # noqa: E402  (its tree picker, and ui with a deadline on each
 
 ui = run_spike.ui
 
-PKG = "com.arjun.gander.debug"
+PKG = "com.todovisor.debug"
 MAIN = f"{PKG}/com.arjun.gander.MainActivity"
 THUMBS = f"{PKG}:com.arjun.gander.PdfThumbService"
 IDLE_S = 10  # PdfThumbs.IDLE_MS
