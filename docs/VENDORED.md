@@ -32,10 +32,10 @@ el mismo commit.
 | Archivo | Proyecto | Versión | Licencia | Proyecto de origen |
 | --- | --- | --- | --- | --- |
 | `pdf.min.mjs` | pdf.js (compilación legacy) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| `pdf.worker.min.mjs` | worker de pdf.js (compilación legacy) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| `pdf.worker.min.mjs` | pdf.js worker (compilación legacy) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | `cmaps/` (169 archivos) | recursos CMap de Adobe, redistribuidos por pdf.js | 1990-2009, vía pdf.js 6.5.438 | BSD-3-Clause | https://github.com/adobe-type-tools/cmap-resources |
 | `wasm/openjpeg.wasm` | OpenJPEG, compilado y redistribuido por pdf.js | vía pdf.js 6.5.438 | BSD-2-Clause | https://github.com/uclouvain/openjpeg |
-| `wasm/jbig2.wasm` | decodificador JBIG2 de PDFium, compilado y redistribuido por pdf.js | vía pdf.js 6.5.438 | BSD-3-Clause and Apache-2.0 | https://pdfium.googlesource.com/pdfium/ |
+| `wasm/jbig2.wasm` | PDFium's JBIG2 decoder, compilado y redistribuido por pdf.js | vía pdf.js 6.5.438 | BSD-3-Clause and Apache-2.0 | https://pdfium.googlesource.com/pdfium/ |
 | `wasm/LICENSE_*` (4 archivos) | textos de licencia de los dos decodificadores de arriba | vía pdf.js 6.5.438 | ver arriba | https://github.com/mozilla/pdf.js |
 | `jszip3.min.js` | JSZip | 3.10.1 | MIT or GPL-3.0 dual | https://github.com/Stuk/jszip |
 | `docx-preview.min.js` | docx-preview | 0.4.1 | Apache-2.0 | https://github.com/VolodymyrBaydalka/docxjs |
