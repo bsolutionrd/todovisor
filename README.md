@@ -10,6 +10,7 @@ estrictamente un visor: no edita, no sube nada y no pide ninguna cuenta.
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-blue.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg?logo=android&logoColor=white)](https://github.com/bsolutionrd/TodoVisor/releases)
 [![Sin permisos](https://img.shields.io/badge/Permisos-ninguno-1D3E63.svg)](#cero-permisos-y-100--offline)
+[![Descargas](https://img.shields.io/github/downloads/bsolutionrd/TodoVisor/total?label=Descargas&color=1D3E63)](https://github.com/bsolutionrd/TodoVisor/releases)
 
 <p align="center">
   <a href="https://github.com/bsolutionrd/TodoVisor/releases/download/v2.14/TodoVisor-2.14.apk">
@@ -31,6 +32,16 @@ estrictamente un visor: no edita, no sube nada y no pide ninguna cuenta.
 Para actualizar, instala el APK nuevo encima del anterior. Tus recientes y tus carpetas se conservan.
 
 > **Estado:** la primera versión pública es la **2.14** (11 de diciembre de 2026), como APK firmado en Releases. Por el momento TodoVisor se distribuye solo como APK, sin Google Play. La web está en https://todovisor.perezsystems.com/ y la política de privacidad en https://todovisor.perezsystems.com/privacidad.html.
+
+## Descargas
+
+[![Descargas totales](https://img.shields.io/github/downloads/bsolutionrd/TodoVisor/total?label=Descargas%20totales&style=for-the-badge&color=1D3E63)](https://github.com/bsolutionrd/TodoVisor/releases)
+[![Descargas de la última versión](https://img.shields.io/github/downloads/bsolutionrd/TodoVisor/latest/total?label=%C3%9Altima%20versi%C3%B3n&style=for-the-badge&color=4A5D46)](https://github.com/bsolutionrd/TodoVisor/releases/latest)
+
+El contador se actualiza solo con las descargas del APK desde [Releases](https://github.com/bsolutionrd/TodoVisor/releases):
+el primero suma todas las versiones publicadas y el segundo solo la más reciente. Cuenta
+descargas hechas desde GitHub, no instalaciones, así que una misma persona que descarga dos
+veces cuenta dos veces.
 
 ## Cero permisos y 100 % offline
 
