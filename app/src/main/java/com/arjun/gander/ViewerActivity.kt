@@ -23,12 +23,12 @@ import android.text.InputType
 import android.text.format.DateFormat
 import android.text.format.Formatter
 import android.view.GestureDetector
-import android.view.MenuItem
-import android.view.Surface
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup

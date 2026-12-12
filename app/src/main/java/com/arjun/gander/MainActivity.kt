@@ -11,13 +11,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.text.SpannableString
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import android.widget.EditText
 import android.widget.PopupMenu
 import android.widget.TextView
