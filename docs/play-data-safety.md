@@ -5,8 +5,8 @@
 > La primera versión pública de TodoVisor es la **2.14** (11 de diciembre de
 > 2026), publicada como APK firmado en GitHub Releases. Por el momento la app
 > se distribuye solo como APK y no está en Google Play. Sí tiene web propia
-> (https://bsolutionrd.github.io/todovisor/) y política de privacidad propia
-> (https://bsolutionrd.github.io/todovisor/privacidad.html). Este documento es
+> (https://todovisor.perezsystems.com/) y política de privacidad propia
+> (https://todovisor.perezsystems.com/privacidad.html). Este documento es
 > una referencia interna anticipada para cuando se envíe a Play, no el registro
 > de un envío ya hecho.
 >
@@ -50,7 +50,7 @@ que sigue explica por qué esa es la respuesta honesta y no un atajo.
 
 **URL de la política de privacidad**
 
-`https://bsolutionrd.github.io/todovisor/privacidad.html`
+`https://todovisor.perezsystems.com/privacidad.html`
 
 Es la política propia de TodoVisor, no la del autor original: esa habla de
 otra app y de otro responsable, y Google la revisaría contra estas respuestas.

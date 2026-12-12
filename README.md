@@ -30,7 +30,7 @@ estrictamente un visor: no edita, no sube nada y no pide ninguna cuenta.
 
 Para actualizar, instala el APK nuevo encima del anterior. Tus recientes y tus carpetas se conservan.
 
-> **Estado:** la primera versión pública es la **2.14** (11 de diciembre de 2026), como APK firmado en Releases. Por el momento TodoVisor se distribuye solo como APK, sin Google Play. La web está en https://bsolutionrd.github.io/todovisor/ y la política de privacidad en https://bsolutionrd.github.io/todovisor/privacidad.html.
+> **Estado:** la primera versión pública es la **2.14** (11 de diciembre de 2026), como APK firmado en Releases. Por el momento TodoVisor se distribuye solo como APK, sin Google Play. La web está en https://todovisor.perezsystems.com/ y la política de privacidad en https://todovisor.perezsystems.com/privacidad.html.
 
 ## Cero permisos y 100 % offline
 
