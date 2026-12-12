@@ -2,32 +2,30 @@
 
 > **⚠️ Documento de preparación: TodoVisor todavía NO está en Google Play.**
 >
-> La primera versión pública de TodoVisor sigue en preparación: aún no hay APK
-> en Releases, la app no está publicada en Google Play y **todavía no tiene
-> web ni política de privacidad propias**. Este documento es una referencia
-> interna anticipada para cuando se publique, no el registro de un envío ya
-> hecho.
+> La primera versión pública de TodoVisor es la **2.14** (11 de diciembre de
+> 2026), publicada como APK firmado en GitHub Releases. Por el momento la app
+> se distribuye solo como APK y no está en Google Play. Sí tiene web propia
+> (https://bsolutionrd.github.io/todovisor/) y política de privacidad propia
+> (https://bsolutionrd.github.io/todovisor/privacidad.html). Este documento es
+> una referencia interna anticipada para cuando se envíe a Play, no el registro
+> de un envío ya hecho.
 >
 > Antes de enviar nada a Play hay que, como mínimo:
 >
-> 1. **Publicar la política de privacidad propia de TodoVisor**, que está
->    **PENDIENTE**. En este documento su dirección aparece como un marcador
->    pendiente, no como una URL real.
-> 2. **Revisar cada respuesta contra el código de TodoVisor que se vaya a
+> 1. **Revisar cada respuesta contra el código de TodoVisor que se vaya a
 >    subir** (manifiesto fusionado, dependencias y lo que la app guarda en el
 >    dispositivo), porque el rediseño cambió cosas respecto al original.
 >
 > TodoVisor es una adaptación en español de Gander, de Arjun Maniyani, bajo
 > licencia MIT (<https://github.com/mokshablr/gander>). Este texto se tradujo y
 > adaptó de la referencia interna de ese proyecto. Donde se mencionan
-> versiones como 1.9, 1.10, 2.13 o 2.14 se trata del **historial de Gander**,
-> no de versiones de TodoVisor.
+> versiones como 1.9, 1.10 o 2.13 se trata del **historial de Gander**, no de
+> versiones de TodoVisor. La 2.14 sí es de TodoVisor, su primera versión pública.
 
 Referencia interna para rellenar Play Console. Está redactada para coincidir
 exactamente con la política de privacidad, porque Google revisa la una contra
-la otra y un desacuerdo entre ambas es una causa común de rechazo. En el caso
-de TodoVisor esa política todavía no existe (ver la nota de arriba), así que
-cuando se escriba tendrá que decir lo mismo que estas respuestas.
+la otra y un desacuerdo entre ambas es una causa común de rechazo. La política de TodoVisor ya existe y dice lo mismo que estas respuestas:
+ningún dato recogido y ningún dato compartido.
 
 Última comprobación contra el código: **pendiente para TodoVisor**. En el
 original, estas respuestas se comprobaron el 10 de diciembre de 2026, en
@@ -40,9 +38,8 @@ de aquel proyecto: la sección de copias de seguridad de más abajo se apoya en
 `android:allowBackup="false"`, que en Gander llegó en la 1.10 (`2c3076d`). Su
 1.9 publicada llevaba `true`, verificado contra la etiqueta `v1.9`
 (`7527ad6`). En Gander, la 1.10 fue la primera compilación que llegó a Play.
-Nada de eso describe una versión de TodoVisor, que todavía no ha publicado
-ninguna; lo que importa aquí es confirmar que el manifiesto fusionado de
-TodoVisor mantiene `android:allowBackup="false"` antes de subirlo.
+Lo que importa aquí es confirmar que el manifiesto fusionado de TodoVisor
+mantiene `android:allowBackup="false"` antes de subirlo a Play.
 
 La versión corta: **ningún dato recogido, ningún dato compartido.** Todo lo
 que sigue explica por qué esa es la respuesta honesta y no un atajo.
@@ -53,19 +50,16 @@ que sigue explica por qué esa es la respuesta honesta y no un atajo.
 
 **URL de la política de privacidad**
 
-`[PENDIENTE: URL pública de la política de privacidad de TodoVisor — todavía no existe; hay que escribirla y publicarla antes de enviar la app a Google Play]`
+`https://bsolutionrd.github.io/todovisor/privacidad.html`
 
-TodoVisor no tiene todavía web ni política de privacidad propias, así que aquí
-no va ninguna dirección inventada, ni tampoco la del autor original: esa
-política habla de otra app y de otro responsable, y Google la revisaría contra
-estas respuestas.
+Es la política propia de TodoVisor, no la del autor original: esa habla de
+otra app y de otro responsable, y Google la revisaría contra estas respuestas.
 
-Cuando se publique, conviene seguir el criterio del original: que la fuente de
-verdad sea un archivo de este repositorio (por ejemplo `docs/privacidad.html`,
-que en TodoVisor está **pendiente de crear**), que exista exactamente una
-copia en vivo, y que no se habilite una segunda por otro canal. Dos copias
-acabarían divergiendo, y Google revisa la política contra las respuestas de
-abajo.
+La fuente de verdad es `docs/privacidad.html` en este repositorio y existe
+exactamente una copia en vivo, publicada por GitHub Pages junto con la web.
+No se habilita una segunda por otro canal: dos copias acabarían divergiendo,
+y Google revisa la política contra las respuestas de abajo. Si algún día la
+web pasa a un subdominio propio, esta URL se actualiza en el mismo cambio.
 
 La página debe seguir siendo accesible públicamente y sin inicio de sesión
 mientras la app esté publicada, así que hay que volver a subirla cada vez que
